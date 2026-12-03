@@ -23,7 +23,7 @@ These commands and scenarios define checks for the future implementation. They r
 
 ## Local setup
 
-1. Follow the approved [technology stack](../../techstack.md). Check the pinned Node version and install from the committed lockfile with `npm ci`.
+1. Follow the approved [technology stack](../techstack.md). Check the pinned Node version and install from the committed lockfile with `npm ci`.
 2. Start the isolated database with `npx supabase start` and apply migrations and fake fixtures to that local instance with `npx supabase db reset --local`.
 3. Set the test environment variables with demo-safe values, including fake delivery and separate session credentials. Start the app with `npm run dev`.
 
@@ -117,14 +117,14 @@ This checklist is for requirements review before building. Keep reviewer markers
 
 ## Notes
 
-The approved clinic rules are recorded in [business-rules](../../../business-rules/br04-index.md). Clinic configuration values and live service approvals remain release inputs. These checks review the specification. Application behavior needs the later validation runs.
+The approved clinic rules are recorded in [business-rules](../business-rules/br04-index.md). Clinic configuration values and live service approvals remain release inputs. These checks review the specification. Application behavior needs the later validation runs.
 <!-- docs-sync:start -->
 ## Generated project references
 
 Refreshed by the local documentation sync. Update the business rule and linked specification requirement when clinic policy changes.
 
 - [Project rulebook](../../.specify/memory/constitution.md) · version 1.0.0 · revision 90c59dbaf988.
-- [Approved feature specification](phase00-setup.md) · revision d0b8ca60fe2d.
+- [Approved feature specification](phase00-setup.md) · revision ac75d4c8fc6f.
 - Code inputs: none in this area yet.
 
 <!-- docs-sync:end -->

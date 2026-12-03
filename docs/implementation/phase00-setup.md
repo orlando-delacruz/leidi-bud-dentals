@@ -27,7 +27,7 @@ Continue to [Phase 01: Foundation](phase01-foundation.md).
 **Status**: Specified for design and review  
 **Input**: Fresh patient booking and staff workflows for Leidi Bud Dentals, with two initial branches, closures, communications and limited offline use.
 
-Approved clinic decisions live in the [business rules](../../business-rules/br04-index.md). This specification describes testable outcomes and links to the owning rule for each area.
+Approved clinic decisions live in the [business rules](../business-rules/br04-index.md). This specification describes testable outcomes and links to the owning rule for each area.
 
 ## Clarifications
 
@@ -180,8 +180,8 @@ Yenyen and the developer try the app using fake records on a private deployment.
 
 # Implementation Plan: Clinic Booking v2
 
-**Feature selector**: `001-clinic-booking-v2` | **Date**: 2026-12-02 | **Spec**: [Clinic Booking v2](spec.md)  
-**Input**: [Project guides](../../README.md) and approved clinic decisions.
+**Feature selector**: `001-clinic-booking-v2` | **Date**: 2026-12-02 | **Spec**: [Clinic Booking v2](phase00-setup.md#feature-requirements-and-acceptance-checks)  
+**Input**: [Project guides](../README.md) and approved clinic decisions.
 
 ## Summary
 
@@ -210,18 +210,19 @@ Deliver one website for public booking and clinic operations. PostgreSQL is the 
 | IV. Usable journeys | Review both public languages and test keyboard, mobile, install and limited offline behavior. |
 | V. Evidence | Record actual check results and screenshots or traces where useful. Review parity across spec, tasks and contracts. |
 
-Post-design check: each principle has a planned verification in [Phase 07](phase07-launch.md). [Phase 00](phase00-setup.md) records design choices and release-only decisions. Approved clinic behavior is owned by the [business rules](../../business-rules/br04-index.md).
+Post-design check: each principle has a planned verification in [Phase 07](phase07-launch.md). [Phase 00](phase00-setup.md) records design choices and release-only decisions. Approved clinic behavior is owned by the [business rules](../business-rules/br04-index.md).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-The implementation sequence is documented in the numbered phase files in this folder.\r\n```
+The implementation sequence is documented in the numbered phase files in this folder.
+```
 
 ### Source Code (repository root)
 
-Use the [architecture folder map](../../architecture.md). Keep routes thin. Place private domain logic under `src/lib/server/`, localized public code under `src/lib/features/`, database changes in `supabase/migrations/`, and tests in `tests/` and `supabase/tests/`.
+Use the [architecture folder map](../architecture.md). Keep routes thin. Place private domain logic under `src/lib/server/`, localized public code under `src/lib/features/`, database changes in `supabase/migrations/`, and tests in `tests/` and `supabase/tests/`.
 
 ## Delivery sequence
 

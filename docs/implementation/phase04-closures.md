@@ -42,7 +42,7 @@ The app uses server-validated same-origin forms and scoped GET requests. The bro
 
 Public language is taken from the validated English/Tagalog preference for display. For a notice, persist the locale of the clinic-approved template shown in the preview. Owner alerts use their separately approved template. The clinic reviews the wording before live release.
 
-Handle field validation, missing access, current-state conflicts, throttling and temporary dependency failure using the [API guide](../../../api.md). Protect private responses from caching. For live updates, authorize the branch channel and return only an invalidation signal. A separate read applies current authorization. The private demo gate covers pages, form actions and endpoints.
+Handle field validation, missing access, current-state conflicts, throttling and temporary dependency failure using the [API guide](../api.md). Protect private responses from caching. For live updates, authorize the branch channel and return only an invalidation signal. A separate read applies current authorization. The private demo gate covers pages, form actions and endpoints.
 
 ## Contract checks
 
@@ -53,7 +53,7 @@ Check valid requests and invalid inputs for each actor, current branch scope, te
 Refreshed by the local documentation sync. Update the business rule and linked specification requirement when clinic policy changes.
 
 - [Project rulebook](../../.specify/memory/constitution.md) · version 1.0.0 · revision 90c59dbaf988.
-- [Approved feature specification](phase00-setup.md) · revision d0b8ca60fe2d.
+- [Approved feature specification](phase00-setup.md) · revision ac75d4c8fc6f.
 - Code inputs: none in this area yet.
 
 <!-- docs-sync:end -->

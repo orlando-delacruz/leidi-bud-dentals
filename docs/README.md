@@ -43,7 +43,7 @@ generated section. Edit the source example to update the displayed version.
 Refreshed by the local documentation sync. Update the business rule and linked specification requirement when clinic policy changes.
 
 - [Project rulebook](../.specify/memory/constitution.md) · version 1.0.0 · revision 90c59dbaf988.
-- [Approved feature specification](implementation/phase00-setup.md) · revision d0b8ca60fe2d.
+- [Approved feature specification](implementation/phase00-setup.md) · revision ac75d4c8fc6f.
 - Code inputs: none in this area yet.
 
 <!-- docs-sync:end -->
