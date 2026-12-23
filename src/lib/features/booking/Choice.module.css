@@ -1,0 +1,787 @@
+/* Branch, treatment, day and time choices. Real radios, styled through their labels. */
+.hidden {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.muted {
+  color: #5d4f36;
+}
+
+.small {
+  font-size: 0.93rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.25rem;
+  border: 2px solid #dccfb0;
+  border-radius: 20px;
+}
+
+.cardIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #f3e6c8;
+  color: #654405;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.card:has(input:checked) .cardIcon {
+  background: #654405;
+  color: #fff;
+}
+
+.cardTitle {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip,
+.outline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 1px solid #c9b482;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.time {
+  min-width: 6.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.outline {
+  justify-self: start;
+  margin-top: 0.75rem;
+  border-color: #654405;
+  color: #654405;
+}
+
+.rows {
+  margin-top: 1.25rem;
+  border-top: 1px solid #dccfb0;
+}
+
+.subhead {
+  margin: 0;
+  padding: 1.25rem 0 0.4rem;
+  color: #654405;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.75rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid #ecdfc2;
+  cursor: pointer;
+  animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dot {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid #8f7b4f;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.rowText {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.rowName,
+.price {
+  font-weight: 600;
+}
+
+.price {
+  max-width: 42%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 8px);
+}
+
+.day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0.6rem 0.2rem;
+  border: 1px solid #c9b482;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.day .small {
+  font-size: clamp(0.75rem, 1.3vw, 0.93rem);
+}
+
+.dayNumber {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.day:has(input:disabled) {
+  border-color: #f4f1ea;
+  background: #f4f1ea;
+  color: #6b6455;
+  cursor: not-allowed;
+}
+
+.parts {
+  display: grid;
+}
+
+.note {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  font-weight: 600;
+  animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.note span {
+  font-weight: 400;
+}
+
+.note textarea {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid #8f7b4f;
+  border-radius: 14px;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.note .error {
+  color: var(--color-danger-fg);
+}
+
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 1.25rem;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid #ecdfc2;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #fbf5e6, #f4e8c9);
+}
+
+.tipIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #654405;
+  color: #fff;
+}
+
+.tip p {
+  display: grid;
+  margin: 0;
+}
+
+.tip p span {
+  color: #5d4f36;
+  font-size: 0.95rem;
+}
+
+/* Chosen and focused looks come from the radio inside each label. */
+.card:has(input:checked),
+.row:has(input:checked) {
+  background: #faf3e2;
+}
+
+.card:has(input:checked) {
+  border-color: #654405;
+}
+
+.row:has(input:checked) .dot {
+  border: 7px solid #654405;
+}
+
+.chip[aria-pressed='true'],
+.chip:has(input:checked),
+.day:has(input:checked) {
+  border-color: #654405;
+  background: #654405;
+  color: #fff;
+}
+
+.card:has(input:focus-visible),
+.row:has(input:focus-visible),
+.day:has(input:focus-visible),
+.chip:has(input:focus-visible),
+.chip:focus-visible,
+.outline:focus-visible {
+  outline: 3px solid #14798a;
+  outline-offset: 2px;
+}
+
+.card,
+.chip,
+.outline,
+.day,
+.row,
+.dot {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    border-width 0.25s ease,
+    color 0.2s ease,
+    box-shadow 0.25s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card {
+  cursor: pointer;
+}
+
+.chip:active,
+.outline:active,
+.day:active:not(:has(input:disabled)),
+.card:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .lift:hover:not(:has(input:disabled)) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgb(101 68 5 / 16%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rows,
+  .row,
+  .note,
+  .card,
+  .cardIcon,
+  .chip,
+  .outline,
+  .day,
+  .dot {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Parts that only the phone layout shows. */
+.branchTop,
+.branchHead {
+  display: contents;
+}
+
+.days,
+.shop,
+.info,
+.cardGo,
+.chipIcon,
+.partIcon,
+.pick,
+.sheetHead,
+.sheetDone,
+.peso {
+  display: none;
+}
+
+/* Wider screens: the sheet is an ordinary block in the page. */
+@media (min-width: 900px) {
+  .sheet {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .cards {
+    gap: 0.75rem;
+  }
+
+  .card {
+    min-height: clamp(5.25rem, 13vh, 6.5rem);
+    padding: 0.75rem clamp(0.875rem, 5vw, 1.25rem);
+    border-radius: 28px;
+  }
+
+  .cardTitle {
+    flex: 1;
+    font-size: clamp(1.125rem, 5.6vw, 1.375rem);
+  }
+
+  .cardGo {
+    display: flex;
+    color: #654405;
+  }
+
+  /* Treatment groups become tiles. */
+  .chips[role='group'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: clamp(8px, 2.6vw, 10px);
+  }
+
+  .chips[role='group'] .chip,
+  .chips[role='group'] .chip[aria-pressed='true'] {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: clamp(4.75rem, 11vh, 5.5rem);
+    padding: clamp(9px, 3vw, 12px) clamp(10px, 3.6vw, 14px);
+    border: 2px solid #ecdfc2;
+    border-radius: 20px;
+    background: #fdf9ef;
+    color: inherit;
+    font-size: clamp(0.875rem, 4.1vw, 1rem);
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  .chips[role='group'] .chip[data-chosen] {
+    border-color: #654405;
+    background: #f3e6c8;
+  }
+
+  .chipIcon {
+    display: flex;
+    color: #654405;
+  }
+
+  /* The treatments of one group slide up from the bottom. */
+  .sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 88dvh;
+    margin: auto auto 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 28px 28px 0 0;
+    background: #fff;
+    color: #2b1d05;
+  }
+
+  .sheet[open] {
+    display: flex;
+    flex-direction: column;
+    animation: sheetUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sheet::backdrop {
+    background: rgb(43 29 5 / 45%);
+  }
+
+  .sheetHead {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 10px 8px 20px;
+  }
+
+  .sheetHead h3 {
+    font-family: 'Poppins', system-ui, sans-serif;
+    font-size: clamp(1.125rem, 5.7vw, 1.375rem);
+  }
+
+  .sheetClose {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #654405;
+    cursor: pointer;
+  }
+
+  .sheetBody {
+    flex: 1;
+    min-height: 0;
+    padding: 0 12px 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .rows {
+    margin-top: 0;
+    border-top: 0;
+  }
+
+  .row {
+    gap: 0.625rem;
+    padding: 0.625rem 0.5rem;
+  }
+
+  .sheetDone {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.75rem;
+    border: 1px solid #654405;
+    border-radius: 999px;
+    background: #fff;
+    color: #654405;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .info {
+    display: none;
+  }
+
+  .peso {
+    display: block;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .tip {
+    flex: none;
+    margin: 4px 12px max(12px, env(safe-area-inset-bottom));
+    padding: 0.75rem clamp(0.75rem, 4vw, 1rem);
+    border: 0;
+    background: #f3e6c8;
+  }
+
+  /* Only open days, drawn as calendar pages. */
+  .days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 2.2vw, 8px);
+  }
+
+  .day:has(input:disabled) {
+    display: none;
+  }
+
+  .day {
+    grid-template-columns: 1fr 1fr;
+    align-items: baseline;
+    column-gap: 4px;
+    padding: 0 0 0.5rem;
+    overflow: hidden;
+    border: 2px solid #e3d0a0;
+    border-radius: 20px;
+  }
+
+  .day .small {
+    font-size: 0.9375rem;
+  }
+
+  .day span:first-of-type {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    margin-bottom: 0.25rem;
+    padding: 0.25rem 0;
+    background: #f3e6c8;
+    color: #654405;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .day:has(input:checked) span:first-of-type {
+    background: #7d5a14;
+    color: #fff;
+  }
+
+  .day .dayNumber {
+    justify-self: end;
+    font-size: clamp(1.25rem, 6.6vw, 1.625rem);
+  }
+
+  .day span:last-of-type {
+    justify-self: start;
+  }
+
+  .subhead {
+    padding-top: 1rem;
+  }
+
+  h3.subhead:has(.partIcon) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .partIcon {
+    display: flex;
+  }
+
+  /* Four across, three where four would squeeze "12:15 PM". */
+  .parts .chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+    gap: clamp(6px, 2.2vw, 8px);
+  }
+
+  .parts .time {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .pick {
+    display: block;
+    margin-top: 1.25rem;
+  }
+
+  .wave {
+    display: block;
+    width: 100%;
+    height: 36px;
+    fill: #f3e6c8;
+  }
+
+  .pickBody {
+    display: grid;
+    justify-items: center;
+    margin-top: -1px;
+    padding: 0 clamp(12px, 5vw, 20px) 20px;
+    border-radius: 0 0 32px 32px;
+    background: #f3e6c8;
+    text-align: center;
+  }
+
+  .pickBody img {
+    width: 60px;
+    margin-bottom: -5px;
+  }
+
+  .clock {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 0.75rem;
+    fill: #fffaf0;
+    stroke: #654405;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .clock path {
+    fill: none;
+  }
+
+  .pickTitle {
+    font-family: 'Poppins', system-ui, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .pickBody button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    margin-top: 1rem;
+    padding: 0 clamp(14px, 6vw, 24px);
+    border: 0;
+    border-radius: 999px;
+    background: #654405;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
+
+/* Phones: each branch is a picture card. Wider screens keep the plain one above. */
+@media (max-width: 899.98px) {
+  .card.branch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border-color: #ecdfc2;
+    border-radius: 24px;
+  }
+
+  .card.branch:has(input:checked) {
+    border-color: #654405;
+  }
+
+  .branchTop {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 92px;
+    padding: 12px 16px 0;
+    background: #f8edd0;
+  }
+
+  .branch + .branch .branchTop {
+    background: #ecdfc2;
+  }
+
+  .branch .cardIcon {
+    display: none;
+  }
+
+  .branchHead {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: center;
+    gap: 6px;
+    min-width: 0;
+    padding-bottom: 12px;
+  }
+
+  .branch .cardTitle {
+    flex: none;
+    color: #654405;
+    line-height: 1.15;
+  }
+
+  .days {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fff;
+    color: #654405;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .shop {
+    display: flex;
+    flex: none;
+  }
+
+  .shop svg {
+    width: clamp(72px, 28vw, 116px);
+    height: auto;
+    aspect-ratio: 212 / 146;
+  }
+
+  .info {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 10px 14px 16px;
+    color: #4f4229;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .info > span {
+    display: flex;
+    gap: 8px;
+  }
+
+  .info svg {
+    flex: none;
+    color: #886217;
+  }
+
+  .branch .cardGo {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-right: 14px;
+    border-radius: 50%;
+    background: #654405;
+    color: #fff;
+  }
+}
+
+/* One card per row, so tablets do not squeeze them. */
+@media (max-width: 899.98px) {
+  .cards:has(.branch) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

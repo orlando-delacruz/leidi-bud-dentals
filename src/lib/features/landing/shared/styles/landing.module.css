@@ -1,0 +1,145 @@
+/* Shared tokens, layout and controls for the public landing page. */
+.root {
+  --ink: #2b1d05;
+  --gold: #886217;
+  --deep: #654405;
+  --sand: #ecdfc2;
+  --muted: #5d4f36;
+  --teal: #2fb5c7;
+  --teal-deep: #14798a;
+  --font-display: 'Poppins', 'Figtree', system-ui, sans-serif;
+  --font-script: 'Dancing Script', cursive;
+
+  background: #fff;
+  color: var(--ink);
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+.wrap {
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.section {
+  position: relative;
+  z-index: 0;
+  padding-block: clamp(64px, 8vw, 104px);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-block-size: 52px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primary,
+.primary:hover {
+  background: var(--deep);
+  color: #fff;
+}
+
+.outline,
+.outline:hover {
+  border-color: var(--deep);
+  background: rgb(255 255 255 / 0.6);
+  color: var(--deep);
+}
+
+/* Smooth menu jumps on this page only. */
+/* Menu jumps stop below the pinned header. */
+:global(html):has(.root) {
+  scroll-padding-top: 6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
+ * Entrances play once with soft easing when lib/reveal.ts marks their container.
+ * Exits (hero, leaving sections) are CSS scroll-driven animations.
+ * Everything rests at its finished look when motion is off or unsupported.
+ */
+.root {
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Still off screen. No animation exists yet, so waiting parts cost nothing. */
+.root :global([data-reveal='wait']) {
+  opacity: 0;
+}
+
+.section:not([data-sec='keep']) {
+  view-timeline-name: --tl-sec;
+}
+
+/* The leaving section sinks back. 'keep' sections stay still. */
+@media (prefers-reduced-motion: no-preference) and (max-height: 2399px) {
+  @supports (animation-timeline: view()) {
+    .section:not([data-sec='keep']) > div {
+      transform-origin: 50% 100%;
+      will-change: transform;
+      animation-name: sink;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --tl-sec;
+      animation-range: contain 100% exit 100%;
+    }
+  }
+}
+
+@keyframes sink {
+  from {
+    opacity: 1;
+  }
+  27.8% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+    transform: translateY(6vw) scale(0.93);
+  }
+}
+
+/* Plain links and row toggles turn gold on hover, since darkening alone would not show. */
+@media (hover: hover) {
+  .root nav a:hover,
+  .root footer a:not([data-lift], [aria-label]):hover,
+  .root footer a[href^='mailto']:hover,
+  .root summary:hover,
+  .root button[aria-expanded]:hover {
+    color: var(--gold);
+  }
+}
+
+/* Fluid text: every rem on this page grows smoothly from phones to wide screens. */
+:global(html):has(.root) {
+  font-size: clamp(1rem, 0.8rem + 0.34vw, 1.375rem);
+}
+
+/* Room under the footer for the phone bottom bar. */
+.tabbed {
+  display: block;
+}
+
+@media (max-width: 899.98px) {
+  .root.tabbed footer {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

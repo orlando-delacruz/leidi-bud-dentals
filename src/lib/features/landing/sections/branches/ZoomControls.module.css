@@ -1,0 +1,32 @@
+.zoom {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgb(43 29 5 / 0.2);
+}
+
+.zoom button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.zoom button:first-child {
+  border-bottom: 1px solid #e3d8bd;
+}
+
+/* Inset, because the card and zoom group clip anything outside. */
+.zoom button:focus-visible {
+  outline: 3px solid #1b8fa3;
+  outline-offset: -3px;
+}

@@ -1,0 +1,119 @@
+.results {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.header h2 {
+  font-size: var(--font-size-xl);
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.result:last-child {
+  border-block-end: 0;
+}
+
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.accepted {
+  border-color: var(--color-confirmed-border);
+  background-color: var(--color-confirmed-bg);
+  color: var(--color-confirmed-fg);
+}
+
+.failed {
+  border-color: var(--color-danger-border);
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+}
+
+.unknown {
+  border-color: var(--color-pending-border);
+  background-color: var(--color-pending-bg);
+  color: var(--color-pending-fg);
+}
+
+.skipped {
+  border-color: var(--color-closure-border);
+  background-color: var(--color-closure-bg);
+  color: var(--color-closure-fg);
+}
+
+.pending {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.meta,
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.note {
+  margin: 0;
+}
+
+.retry {
+  justify-self: start;
+  min-block-size: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-danger-fg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.retry:hover {
+  border-color: var(--color-danger-fg);
+}

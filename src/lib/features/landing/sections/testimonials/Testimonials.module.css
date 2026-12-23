@@ -1,0 +1,32 @@
+section.section {
+  background: var(--sand);
+}
+
+.carousel {
+  margin-top: 48px;
+}
+
+.stack {
+  display: grid;
+  justify-items: center;
+  align-items: stretch;
+}
+
+/* Fade the stack as one piece, so overlapping cards never look see-through. */
+@media (prefers-reduced-motion: no-preference) {
+  .carousel[data-reveal='play'] {
+    animation: fade 0.5s ease-out backwards;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 899.98px) {
+  section.section {
+    background: #fbf7ec;
+  }
+}

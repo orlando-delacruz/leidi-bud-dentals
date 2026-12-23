@@ -1,0 +1,66 @@
+.left {
+  grid-column: 1;
+  grid-row: 1;
+  padding: calc(136px + var(--f)) 8px 40px 0;
+}
+
+.lead {
+  margin: 0;
+  color: #4d4028;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  gap: clamp(6px, 0.7vw, 10px);
+  margin-top: 28px;
+  /* Button text is sized from this row, so the pair always fits beside the portrait. */
+  container-type: inline-size;
+}
+
+/* Both buttons stay on one row: they shrink with the column instead of wrapping. */
+.actions > a {
+  gap: 0.45em;
+  padding-inline: 1.05em;
+  font-size: clamp(0.8125rem, 4.55cqi, 1.125rem);
+  white-space: nowrap;
+}
+
+@media (max-width: 1099px) {
+  .left {
+    order: 1;
+    width: 100%;
+    max-width: 560px;
+    padding: 22px 0 28px;
+  }
+
+  .actions {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-height: 2399px) {
+  @supports (animation-timeline: view()) {
+    .left {
+      animation-name: away;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --tl-hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes away {
+  58.8% {
+    opacity: 0;
+    translate: 0 -35px;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -60px;
+  }
+}

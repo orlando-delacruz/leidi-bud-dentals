@@ -1,0 +1,43 @@
+.band {
+  padding-block: 8rem 2.5rem;
+  background: #f3e6c8;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-inline: 24px;
+  overflow-wrap: anywhere;
+}
+
+.band h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 1.3rem + 3vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.draft {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+}
+
+.page {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 2rem 4rem;
+}
+
+.page h2 {
+  margin-block-start: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.page a {
+  color: var(--deep);
+}

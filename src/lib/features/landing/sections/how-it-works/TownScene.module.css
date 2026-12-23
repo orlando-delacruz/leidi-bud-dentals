@@ -1,0 +1,80 @@
+.town {
+  margin-top: 36px;
+  overflow: hidden;
+  border-bottom: 3px solid #ddd5c4;
+}
+
+.town svg {
+  position: relative;
+  left: 50%;
+  width: max(100%, 860px);
+  max-width: 1240px;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.town :global(.g2) {
+  --n: 1;
+}
+
+.town :global(.g3) {
+  --n: 2;
+}
+
+.town :global(.g4) {
+  --n: 3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .town[data-reveal='play'] :global(.tb) {
+    animation: sink-up 1s var(--glide) 0s backwards;
+  }
+  .town[data-reveal='play'] :global(.gr) {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: grow 0.9s var(--glide) calc(var(--n, 0) * 110ms) backwards;
+  }
+  .town[data-reveal='play'] :global(.tpin) {
+    animation: drop 0.8s var(--glide) 0.8s backwards;
+  }
+  .town[data-reveal='play'] :global(.c1) {
+    animation: from-left 1.5s var(--glide) 0s backwards;
+  }
+  .town[data-reveal='play'] :global(.c2) {
+    animation: from-right 1.5s var(--glide) 0s backwards;
+  }
+}
+
+@keyframes sink-up {
+  from {
+    opacity: 0;
+    transform: translateY(90px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-200px);
+  }
+}
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-320px);
+  }
+}
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(320px);
+  }
+}
+
+.town svg {
+  will-change: transform;
+}

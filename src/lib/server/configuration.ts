@@ -1,0 +1,381 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+export interface ConfigurationBranch {
+  id: string;
+  name: string;
+  timeZone: string;
+  active: boolean;
+  startSpacingMinutes: number;
+  cleanupMinutes: number;
+}
+
+export interface ConfigurationService {
+  id: string;
+  nameEn: string;
+  nameTl: string;
+  durationMinutes: number;
+  active: boolean;
+}
+
+export interface ConfigurationOffering {
+  branchId: string;
+  serviceId: string;
+  durationMinutes: number;
+  onlineBookingEnabled: boolean;
+}
+
+export interface ConfigurationHours {
+  id: string;
+  weekday: number;
+  openLocal: string;
+  closeLocal: string;
+}
+
+export interface ConfigurationData {
+  branches: ConfigurationBranch[];
+  services: ConfigurationService[];
+  offerings: ConfigurationOffering[];
+}
+
+export interface HourWindowInput {
+  weekday: number;
+  openLocal: string;
+  closeLocal: string;
+}
+
+export type ConfigurationResult =
+  | { ok: true }
+  | {
+      ok: false;
+      code: 'access_denied' | 'invalid' | 'conflict' | 'overlap' | 'unavailable';
+      fields?: Record<string, string>;
+    };
+
+const TIME = /^\d{2}:\d{2}(:\d{2})?$/;
+
+export async function loadConfiguration(
+  supabase: SupabaseClient
+): Promise<ConfigurationData | null> {
+  const [branchesResult, servicesResult, offeringsResult] = await Promise.all([
+    supabase
+      .from('branches')
+      .select('id, name, time_zone, active, start_spacing_minutes, cleanup_minutes')
+      .order('name'),
+    supabase
+      .from('services')
+      .select('id, name_en, name_tl, duration_minutes, active')
+      .order('name_en'),
+    supabase
+      .from('branch_services')
+      .select('branch_id, service_id, duration_minutes, online_booking_enabled')
+  ]);
+
+  if (branchesResult.error || servicesResult.error || offeringsResult.error) {
+    return null;
+  }
+
+  return {
+    branches: (
+      (branchesResult.data ?? []) as Array<{
+        id: string;
+        name: string;
+        time_zone: string;
+        active: boolean;
+        start_spacing_minutes: number;
+        cleanup_minutes: number;
+      }>
+    ).map((branch) => ({
+      id: branch.id,
+      name: branch.name,
+      timeZone: branch.time_zone,
+      active: branch.active,
+      startSpacingMinutes: branch.start_spacing_minutes,
+      cleanupMinutes: branch.cleanup_minutes
+    })),
+    services: (
+      (servicesResult.data ?? []) as Array<{
+        id: string;
+        name_en: string;
+        name_tl: string;
+        duration_minutes: number;
+        active: boolean;
+      }>
+    ).map((service) => ({
+      id: service.id,
+      nameEn: service.name_en,
+      nameTl: service.name_tl,
+      durationMinutes: service.duration_minutes,
+      active: service.active
+    })),
+    offerings: (
+      (offeringsResult.data ?? []) as Array<{
+        branch_id: string;
+        service_id: string;
+        duration_minutes: number;
+        online_booking_enabled: boolean;
+      }>
+    ).map((offering) => ({
+      branchId: offering.branch_id,
+      serviceId: offering.service_id,
+      durationMinutes: offering.duration_minutes,
+      onlineBookingEnabled: offering.online_booking_enabled
+    }))
+  };
+}
+
+export async function loadBranchHours(
+  supabase: SupabaseClient,
+  branchId: string
+): Promise<ConfigurationHours[]> {
+  const { data, error } = await supabase
+    .from('branch_hours')
+    .select('id, weekday, open_local, close_local')
+    .eq('branch_id', branchId)
+    .order('weekday')
+    .order('open_local');
+
+  if (error) return [];
+
+  return (
+    (data ?? []) as Array<{
+      id: string;
+      weekday: number;
+      open_local: string;
+      close_local: string;
+    }>
+  ).map((hours) => ({
+    id: hours.id,
+    weekday: hours.weekday,
+    openLocal: hours.open_local.slice(0, 5),
+    closeLocal: hours.close_local.slice(0, 5)
+  }));
+}
+
+export async function saveBranchDetails(
+  supabase: SupabaseClient,
+  admin: SupabaseClient,
+  actorUserId: string,
+  input: { branchId: string; name: string; timeZone: string; active: boolean }
+): Promise<ConfigurationResult> {
+  const name = input.name.trim();
+  const timeZone = input.timeZone.trim();
+  const fields: Record<string, string> = {};
+
+  if (!name) fields.name = 'required';
+  if (!timeZone) fields.timeZone = 'required';
+
+  if (Object.keys(fields).length > 0) {
+    return { ok: false, code: 'invalid', fields };
+  }
+
+  const { data, error } = await supabase
+    .from('branches')
+    .update({ name, time_zone: timeZone, active: input.active })
+    .eq('id', input.branchId)
+    .select('id');
+
+  if (error) {
+    return mapWriteError(error.code);
+  }
+
+  if ((data ?? []).length === 0) {
+    return { ok: false, code: 'access_denied' };
+  }
+
+  if (!(await audit(admin, actorUserId, 'branch.updated', input.branchId, input.branchId))) {
+    return { ok: false, code: 'unavailable' };
+  }
+
+  return { ok: true };
+}
+
+export async function saveBranchTiming(
+  supabase: SupabaseClient,
+  input: {
+    operationKey: string;
+    branchId: string;
+    startSpacingMinutes: number;
+    cleanupMinutes: number;
+    hours: HourWindowInput[];
+  }
+): Promise<ConfigurationResult> {
+  const fields: Record<string, string> = {};
+
+  if (input.startSpacingMinutes <= 0 || !Number.isInteger(input.startSpacingMinutes)) {
+    fields.spacing = 'invalid';
+  }
+  if (input.cleanupMinutes < 0 || !Number.isInteger(input.cleanupMinutes)) {
+    fields.cleanup = 'invalid';
+  }
+
+  const hours = input.hours.map((window) => ({
+    weekday: window.weekday,
+    open_local: window.openLocal,
+    close_local: window.closeLocal
+  }));
+
+  if (
+    hours.length === 0 ||
+    hours.some(
+      (window) =>
+        !Number.isInteger(window.weekday) ||
+        window.weekday < 1 ||
+        window.weekday > 7 ||
+        !TIME.test(window.open_local) ||
+        !TIME.test(window.close_local)
+    )
+  ) {
+    fields.hours = 'invalid';
+  }
+
+  if (Object.keys(fields).length > 0) {
+    return { ok: false, code: 'invalid', fields };
+  }
+
+  const { error } = await supabase.rpc('save_branch_timing', {
+    p_operation_key: input.operationKey,
+    p_branch_id: input.branchId,
+    p_start_spacing_minutes: input.startSpacingMinutes,
+    p_cleanup_minutes: input.cleanupMinutes,
+    p_hours: hours
+  });
+
+  if (!error) return { ok: true };
+
+  if (error.code === '23P01') {
+    return { ok: false, code: 'overlap', fields: { hours: 'overlap' } };
+  }
+
+  if (error.code === '23514') {
+    return { ok: false, code: 'conflict', fields: { hours: 'conflict' } };
+  }
+
+  return mapWriteError(error.code);
+}
+
+export async function saveService(
+  supabase: SupabaseClient,
+  admin: SupabaseClient,
+  actorUserId: string,
+  input: {
+    id: string | null;
+    nameEn: string;
+    nameTl: string;
+    durationMinutes: number;
+    active: boolean;
+  }
+): Promise<ConfigurationResult> {
+  const nameEn = input.nameEn.trim();
+  const nameTl = input.nameTl.trim();
+  const fields: Record<string, string> = {};
+
+  if (!nameEn) fields.nameEn = 'required';
+  if (!nameTl) fields.nameTl = 'required';
+  if (input.durationMinutes <= 0 || !Number.isInteger(input.durationMinutes)) {
+    fields.durationMinutes = 'invalid';
+  }
+
+  if (Object.keys(fields).length > 0) {
+    return { ok: false, code: 'invalid', fields };
+  }
+
+  const values = {
+    name_en: nameEn,
+    name_tl: nameTl,
+    duration_minutes: input.durationMinutes,
+    active: input.active
+  };
+
+  const result = input.id
+    ? await supabase.from('services').update(values).eq('id', input.id).select('id')
+    : await supabase.from('services').insert(values).select('id').single();
+
+  if (result.error) {
+    return mapWriteError(result.error.code);
+  }
+
+  const subjectId = Array.isArray(result.data)
+    ? (result.data[0]?.id ?? input.id)
+    : (result.data?.id ?? input.id);
+
+  if (!subjectId) {
+    return { ok: false, code: 'unavailable' };
+  }
+
+  if (!(await audit(admin, actorUserId, 'service.saved', subjectId, null))) {
+    return { ok: false, code: 'unavailable' };
+  }
+
+  return { ok: true };
+}
+
+export async function saveOffering(
+  supabase: SupabaseClient,
+  admin: SupabaseClient,
+  actorUserId: string,
+  input: {
+    branchId: string;
+    serviceId: string;
+    durationMinutes: number;
+    onlineBookingEnabled: boolean;
+  }
+): Promise<ConfigurationResult> {
+  if (input.durationMinutes <= 0 || !Number.isInteger(input.durationMinutes)) {
+    return { ok: false, code: 'invalid', fields: { durationMinutes: 'invalid' } };
+  }
+
+  const { data, error } = await supabase
+    .from('branch_services')
+    .upsert(
+      {
+        branch_id: input.branchId,
+        service_id: input.serviceId,
+        duration_minutes: input.durationMinutes,
+        online_booking_enabled: input.onlineBookingEnabled
+      },
+      { onConflict: 'branch_id,service_id' }
+    )
+    .select('branch_id');
+
+  if (error) {
+    return mapWriteError(error.code);
+  }
+
+  if ((data ?? []).length === 0) {
+    return { ok: false, code: 'access_denied' };
+  }
+
+  if (!(await audit(admin, actorUserId, 'offering.saved', input.serviceId, input.branchId))) {
+    return { ok: false, code: 'unavailable' };
+  }
+
+  return { ok: true };
+}
+
+function mapWriteError(code: string | undefined): ConfigurationResult {
+  if (code === '42501') return { ok: false, code: 'access_denied' };
+
+  if (code === '23514') {
+    return { ok: false, code: 'invalid', fields: { timeZone: 'invalid' } };
+  }
+
+  return { ok: false, code: 'unavailable' };
+}
+
+async function audit(
+  admin: SupabaseClient,
+  actorUserId: string,
+  operation: string,
+  subjectId: string,
+  branchId: string | null
+): Promise<boolean> {
+  const { error } = await admin.from('audit_events').insert({
+    branch_id: branchId,
+    actor_user_id: actorUserId,
+    actor_kind: 'staff',
+    operation,
+    subject_id: subjectId
+  });
+
+  return !error;
+}

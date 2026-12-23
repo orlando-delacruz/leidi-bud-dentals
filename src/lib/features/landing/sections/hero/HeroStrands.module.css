@@ -1,0 +1,34 @@
+.strands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Keep the gold lines away from the menu so it stays readable. */
+  mask-image: linear-gradient(transparent 5rem, #000 16rem);
+}
+
+@media (max-width: 1099px) {
+  .strands {
+    opacity: 0.28;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-height: 2399px) {
+  @supports (animation-timeline: view()) {
+    .strands {
+      will-change: transform;
+      animation-name: spread;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --tl-hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes spread {
+  to {
+    transform: scale(1.5);
+  }
+}

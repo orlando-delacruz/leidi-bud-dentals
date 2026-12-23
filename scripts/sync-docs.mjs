@@ -4,11 +4,17 @@ import { dirname, extname, relative, resolve, sep } from 'node:path';
 
 const startMarker = '<!-- docs-sync:start -->';
 const endMarker = '<!-- docs-sync:end -->';
+// The implementation review report belongs to its own writer and must keep its
+// exact machine-readable format. Never append generated reference sections to it.
+const excludedDocuments = new Set([
+  'docs/review/implementation-review.md',
+  'docs/review/.implementation-review.pending',
+]);
 const rulebook = '.specify/memory/constitution.md';
 const featureSetting = '.specify/feature.json';
 const configFiles = [
-  'package.json', 'package-lock.json', 'svelte.config.js', 'vite.config.js', 'vite.config.ts',
-  'tsconfig.json', 'vercel.json', 'supabase/config.toml', 'AGENTS.md',
+  'package.json', 'package-lock.json', 'vite.config.ts', 'tsconfig.json', '.env.example',
+  'vercel.json', 'supabase/config.toml', 'AGENTS.md',
 ];
 const sourceExtensions = new Set([
   '.css', '.html', '.js', '.json', '.md', '.mjs', '.svelte', '.svg', '.sql',
@@ -84,7 +90,12 @@ function syncSection(content, section, path) {
 }
 
 function href(from, to) {
-  return toPortable(relative(dirname(from), to)).split('/').map(encodeURIComponent).join('/');
+  return toPortable(relative(dirname(from), to))
+    .split('/')
+    .map((segment) =>
+      encodeURIComponent(segment).replace(/[()]/g, (char) => (char === '(' ? '%28' : '%29'))
+    )
+    .join('/');
 }
 
 function managedSection(path, sources, examples, evidence) {
@@ -168,7 +179,9 @@ function synchronize(check) {
   }));
   const examples = filesIn('examples').filter((path) => sourceExtensions.has(extname(path)));
   const changes = [];
-  for (const path of filesIn('docs').filter((file) => file.endsWith('.md'))) {
+  for (const path of filesIn('docs').filter(
+    (file) => file.endsWith('.md') && !excludedDocuments.has(file)
+  )) {
     const previous = read(path);
     const next = syncSection(previous, managedSection(path, sources, examples, evidence), path);
     if (next !== previous) changes.push({ path, previous, next });

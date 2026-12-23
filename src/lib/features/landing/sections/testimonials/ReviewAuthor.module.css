@@ -1,0 +1,34 @@
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 22px;
+  border-top: 1px solid #d3c29b;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #fff;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.name {
+  display: block;
+  font-size: 1.1875rem;
+  font-weight: 500;
+}
+
+.role {
+  display: block;
+  color: #4d4028;
+  font-size: 1rem;
+}

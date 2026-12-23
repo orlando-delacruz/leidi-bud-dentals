@@ -1,0 +1,11 @@
+.about {
+  flex: 1.6 1 300px;
+  min-width: 0;
+}
+
+.about p {
+  max-width: 40ch;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+}

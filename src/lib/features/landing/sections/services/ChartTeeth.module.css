@@ -1,0 +1,15 @@
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-reveal='play']) .tk {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fly 0.9s var(--glide) calc(var(--i) * 55ms) backwards;
+  }
+}
+
+@keyframes fly {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) rotate(calc(var(--r) * 1deg))
+      scale(0.55);
+  }
+}

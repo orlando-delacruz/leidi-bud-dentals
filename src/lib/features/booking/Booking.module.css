@@ -1,0 +1,462 @@
+/* Booking page layout. Choice controls are in Choice.module.css. */
+.root {
+  color: #2b1d05;
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  background: #fff;
+  overflow-x: clip;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.band {
+  padding-block: 8rem 3.5rem;
+  background: #f3e6c8;
+}
+
+.band h1 {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: clamp(2.1rem, 1.3rem + 3vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.band p {
+  max-width: 52ch;
+  margin-block: 0.75rem 1.25rem;
+  color: #4f4229;
+}
+
+.message {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid #654405;
+  border-radius: 999px;
+  background: #fff;
+  color: #654405;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 3.5rem;
+  padding-block: 3rem 4.5rem;
+}
+
+.steps {
+  flex: 999 1 35rem;
+  display: grid;
+  gap: 3.25rem;
+  min-width: 0;
+}
+
+.steps section {
+  scroll-margin-top: 0.5rem;
+}
+
+.steps h2 {
+  margin-bottom: 0.75rem;
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+.hint {
+  margin-block: 0 1rem;
+  color: #5d4f36;
+}
+
+.contacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.contacts > :first-child {
+  grid-column: 1 / -1;
+}
+
+.visit {
+  position: sticky;
+  top: 6.5rem;
+  flex: 1 1 21rem;
+  min-width: 0;
+}
+
+.visit > svg {
+  display: block;
+  width: 100%;
+  height: 54px;
+  fill: #f3e6c8;
+}
+
+.crown {
+  display: block;
+  width: 96px;
+  height: 50px;
+  margin: 0 auto -4px;
+  object-fit: contain;
+  animation: crown 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card {
+  margin-top: -1px;
+  padding: 0.25rem 1.75rem 1.75rem;
+  border-radius: 0 0 40px 40px;
+  background: #f3e6c8;
+}
+
+.card h2 {
+  color: #654405;
+  font-family: 'Dancing Script', cursive;
+  font-size: 2.25rem;
+  text-align: center;
+}
+
+.send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.5rem;
+  margin-block: 1.5rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: #654405;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.send:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .send:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgb(101 68 5 / 24%);
+  }
+}
+
+.card p {
+  text-align: center;
+}
+
+.error {
+  color: var(--color-danger-fg);
+}
+
+.summary,
+.banner {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-danger-border);
+  border-radius: 14px;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+  font-weight: 500;
+}
+
+.banner {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+}
+
+.confirmation {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  max-width: 36rem;
+  padding-block: 3.5rem 6rem;
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.confirmation .crown {
+  margin: 0;
+}
+
+.confirmation h2 {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 2.1rem;
+}
+
+.confirmation code {
+  overflow-wrap: anywhere;
+}
+
+.pending {
+  color: var(--color-pending-fg);
+  font-weight: 600;
+}
+
+.sheet {
+  width: 100%;
+  padding: 0 1.75rem 1.25rem;
+  border-radius: 28px;
+  background: #f3e6c8;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes crown {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crown,
+  .confirmation,
+  .send {
+    animation: none;
+    transition: none;
+  }
+}
+
+.narrow,
+.nextBar,
+.legal {
+  display: none;
+}
+
+@media (max-width: 899.98px) {
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: inline;
+  }
+
+  /* Lets the header stay pinned: hidden overflow would stop sticky. */
+  .page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    font-size: clamp(1rem, 4.4vw, 1.0625rem);
+    overflow: visible;
+  }
+
+  .root {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .wrap {
+    max-width: 560px;
+    padding-inline: clamp(12px, 4.2vw, 16px);
+  }
+
+  /* The title and intro open the first screen only. */
+  .band {
+    padding-block: 1.25rem 0;
+    background: #fff;
+  }
+
+  .band .wrap {
+    margin-inline: auto;
+  }
+
+  .band h1 {
+    font-size: clamp(1.375rem, 7.6vw, 2rem);
+  }
+
+  .band p {
+    margin-block: 0.5rem 0;
+  }
+
+  .band .message {
+    display: none;
+  }
+
+  .root:not([data-step='where']) .band {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .grid {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    padding-block: 1.25rem 0;
+  }
+
+  .steps {
+    display: block;
+    flex: none;
+  }
+
+  .steps h2 {
+    font-size: clamp(1.3125rem, 7vw, 1.625rem);
+    text-wrap: balance;
+  }
+
+  .root[data-step='where'] .steps h2 {
+    font-size: 1.25rem;
+  }
+
+  .steps h2:focus,
+  .card h2:focus {
+    outline: none;
+  }
+
+  .root:not([data-step='where']) :global(#step-where),
+  .root:not([data-step='what']) :global(#step-what),
+  .root:not([data-step='when']) :global(#step-when),
+  .root:not([data-step='reach']) :global(#step-reach),
+  .root:not([data-step='check']) .visit {
+    display: none;
+  }
+
+  .contacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contacts :global(input) {
+    min-height: 3.5rem;
+    border-radius: 16px;
+    font-size: 1.125rem;
+  }
+
+  .visit {
+    position: static;
+    flex: none;
+  }
+
+  .visit > .crown {
+    display: none;
+  }
+
+  .visit > svg {
+    height: 44px;
+  }
+
+  .card {
+    padding: 0 clamp(12px, 5vw, 20px) 0.75rem;
+    border-radius: 0 0 32px 32px;
+  }
+
+  .card h2 {
+    font-size: clamp(1.875rem, 9.3vw, 2.25rem);
+  }
+
+  /* Send and Next stay at the bottom, within thumb reach. */
+  .submit,
+  .nextBar {
+    padding: 0.625rem clamp(12px, 4.2vw, 16px) max(0.75rem, env(safe-area-inset-bottom));
+    border-top: 1px solid #ecdfc2;
+    background: #fff;
+  }
+
+  .submit {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+  }
+
+  .root[data-step='check'] .grid {
+    padding-bottom: 9rem;
+  }
+
+  .submit p {
+    margin: 0.5rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .submit .send,
+  .nextBar .send {
+    max-width: 528px;
+    margin: 0 auto;
+  }
+
+  .legal {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+
+  .legal:empty {
+    display: none;
+  }
+
+  .legal a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 2.875rem;
+    border-radius: 999px;
+    background: #fbf5e6;
+    color: #654405;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .nextBar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: block;
+    margin-inline: calc(-1 * clamp(12px, 4.2vw, 16px));
+  }
+
+  .nextBar p {
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+
+  .confirmation {
+    justify-items: center;
+    padding-block: 2rem 3rem;
+    text-align: center;
+  }
+
+  .confirmation .crown {
+    width: 136px;
+    height: 72px;
+    margin: 0 auto;
+  }
+
+  .sheet {
+    text-align: left;
+  }
+}

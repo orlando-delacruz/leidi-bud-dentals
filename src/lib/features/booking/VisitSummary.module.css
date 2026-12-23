@@ -1,0 +1,83 @@
+.list {
+  margin: 1rem 0 0;
+}
+
+.line {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #d3bf90;
+}
+
+.line dt {
+  color: #5d4f36;
+  font-size: 0.95rem;
+}
+
+.line dd {
+  min-height: 1.6rem;
+  margin: 0.125rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.filled {
+  animation: ink 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.empty {
+  color: #6b5a34;
+}
+
+@keyframes ink {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filled {
+    animation: none;
+  }
+}
+
+.edit {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .phoneOnly {
+    display: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .line {
+    position: relative;
+  }
+
+  .line:has(.edit) {
+    padding-right: 3.5rem;
+  }
+
+  .line .edit {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    display: block;
+    margin: 0;
+    translate: 0 -50%;
+  }
+
+  .edit button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fffaf0;
+    color: #654405;
+    cursor: pointer;
+  }
+}

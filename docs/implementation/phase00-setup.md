@@ -37,7 +37,7 @@ Approved clinic decisions live in the [business rules](../business-rules/br04-in
 - Q: How are visits timed? → A: One visit per branch at a time, with service-specific duration and clinic-configured start spacing and cleanup. Branch hours cannot overlap while Yenyen is the sole dentist.
 - Q: What happens when a branch closes? → A: Block new bookings and flag affected visits. Staff select some or all patients and send text or email notices, or record manual Messenger follow-up.
 - Q: Who has staff access and how do they first sign in? → A: Yenyen manages every branch and creates staff accounts. Assigned staff must replace their temporary password before seeing clinic records.
-- Q: What works on the phone offline and in each language? → A: Save public pages and a dated staff schedule without patient details. Use a public English ↔ Tagalog toggle with clinic-reviewed wording. Writes and sending require a connection.
+- Q: What works on the phone offline and in each language? → A: Save public pages and a dated staff schedule without patient details. Use a public English ↔ Tagalog toggle with clinic-reviewed wording. Writes and sending require a connection. (Updated 2026-12-23: the toggle is now a language menu with a first-visit prompt, FR-014.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -140,7 +140,7 @@ Yenyen and the developer try the app using fake records on a private deployment.
 - **FR-011** Staff MUST be able to prepare and record manual Messenger follow-up for selected affected appointments.
 - **FR-012** A new public request, cancellation, reschedule, closure or failed patient closure notice MUST create an SMS intent for Yenyen without patient-identifying content.
 - **FR-013** Notices MUST survive a temporary failure. Staff MUST distinguish known failure, uncertain outcome and successful delivery, and confirmed successful sends MUST be excluded from retries.
-- **FR-014** The public site MUST provide a one-tap English ↔ Tagalog toggle using clinic-reviewed wording for navigation, clinic information, booking, errors and confirmation. Switching MUST preserve valid booking input.
+- **FR-014** The public site MUST offer English and Tagalog through a language menu, ask for the language on a first visit and default to English, using clinic-reviewed wording for navigation, clinic information, booking, errors and confirmation. Switching MUST preserve valid booking input.
 - **FR-015** The app MUST be installable from Safari on iPhone and Chrome on Android and support keyboard access, visible focus, labeled forms and text status feedback.
 - **FR-016** Offline use MUST allow approved saved clinic pages and a dated, read-only staff schedule with no patient identity or contact details. Account sign-out and known access changes MUST clear saved staff data. All booking changes, closures and sending MUST require connectivity.
 - **FR-017** The private demo MUST be limited to the developer and Yenyen, use fake records and simulate outbound delivery. V2 MUST have an independent data environment and start without patient appointments. Before public v2 booking opens, v1 booking MUST be shut down and outstanding promised visits manually reserved in v2.
@@ -164,7 +164,7 @@ Yenyen and the developer try the app using fake records on a private deployment.
 - **SC-002** In every signed-out, wrong-branch or unchanged-temporary-password test, zero protected clinic records are disclosed or changed.
 - **SC-003** For a closure test with multiple recipients and a simulated failure, all selected recipients have a visible outcome, zero unselected recipients are sent a message, and successful messages are sent exactly once.
 - **SC-004** On one Android Chrome device and one iPhone Safari device, the installed app reopens visited approved content offline. Inspection finds no patient identity in persistent offline storage, and offline submissions create zero bookings.
-- **SC-005** The full public booking flow can be completed in both English and Tagalog, with all required labels, errors and confirmation copy present in each language and no loss of valid input on toggle.
+- **SC-005** The full public booking flow can be completed in both English and Tagalog, with all required labels, errors and confirmation copy present in each language and no loss of valid input on language change.
 - **SC-006** In a production demo build, opening and submitting the public booking flow loads zero staff calendar scripts. Test the initial entry, route navigation and completion.
 - **SC-007** The two allowed testers can use the private demo. All anonymous and uninvited access cases are denied, and zero live patient messages are sent.
 
@@ -262,71 +262,71 @@ Paths are relative to the repo root. `[P]` marks independent work within a phase
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Create the approved SvelteKit/Vite scaffold, TypeScript settings, Node pin and npm scripts in `package.json`, `svelte.config.js`, `tsconfig.json` and `.node-version`. Obtain installation approval before dependency setup.
-- [ ] T002 Configure Svelte check, ESLint, Prettier, Vitest and Playwright in `package.json`, `eslint.config.js`, `.prettierrc`, `vitest.config.ts` and `playwright.config.ts`.
+- [x] T001 Create the approved SvelteKit/Vite scaffold, TypeScript settings, Node pin and npm scripts in `package.json`, `vite.config.ts`, `tsconfig.json` and `.node-version`. Obtain installation approval before dependency setup.
+- [x] T002 Configure Svelte check, ESLint, Prettier, Vitest and Playwright in `package.json`, `eslint.config.js`, `.prettierrc`, `vitest.config.ts` and `playwright.config.ts`.
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-- [ ] T003 Define separate local, fake demo and live environment inputs in `.env.example` and `src/lib/server/config.ts`, with fail-closed demo mode and simulated messaging by default. FR-017.
-- [ ] T004 Write failing access and scheduling constraints tests in `supabase/tests/access.sql` and `supabase/tests/scheduling.sql`. FR-003 through FR-006, SC-001, SC-002.
-- [ ] T005 Create branch, service and hours schema, relationships, indexes and access rules in `supabase/migrations/0001_clinic_configuration.sql` per `phase01-foundation.md` §Branch (`Branch.id`, `Branch.name`, `Branch.time_zone`, `Branch.active`, `Branch.start_spacing_minutes`, `Branch.cleanup_minutes`) and per `phase01-foundation.md` §Service (`Service.id`, `Service.name_en`, `Service.name_tl`, `Service.duration_minutes`, `Service.active`) and per `phase01-foundation.md` §BranchService (`BranchService.branch_id`, `BranchService.service_id`) and per `phase01-foundation.md` §BranchHours (`BranchHours.id`, `BranchHours.branch_id`, `BranchHours.weekday`, `BranchHours.open_local`, `BranchHours.close_local`). FR-001, FR-003, FR-004.
-- [ ] T006 Create staff profile, membership and protected read policies in `supabase/migrations/0002_staff_access.sql` per `phase01-foundation.md` §StaffProfile (`StaffProfile.user_id`, `StaffProfile.role`, `StaffProfile.password_change_required`, `StaffProfile.active`) and per `phase01-foundation.md` §StaffBranch (`StaffBranch.user_id`, `StaffBranch.branch_id`). FR-005, FR-006, SC-002.
-- [ ] T007 Create appointment, closure and impact schema with overlap and uniqueness rules in `supabase/migrations/0003_booking_and_closure.sql` per `phase01-foundation.md` §Appointment (`Appointment.id`, `Appointment.branch_id`, `Appointment.service_id`, `Appointment.status`, `Appointment.starts_at`, `Appointment.ends_at`, `Appointment.patient_name`, `Appointment.patient_phone`, `Appointment.patient_email`, `Appointment.source`) and per `phase01-foundation.md` §Closure (`Closure.id`, `Closure.branch_id`, `Closure.local_date`) and per `phase01-foundation.md` §ClosureImpact (`ClosureImpact.closure_id`, `ClosureImpact.appointment_id`, `ClosureImpact.messenger_recorded_at`, `ClosureImpact.messenger_recorded_by`). FR-002, FR-003, FR-008, FR-009, FR-011.
-- [ ] T008 Create operation receipts, audit events, notification intents and delivery claim rules in `supabase/migrations/0004_audit_and_delivery.sql` per `phase01-foundation.md` §OperationReceipt (`OperationReceipt.scope`, `OperationReceipt.key`, `OperationReceipt.payload_digest`, `OperationReceipt.result_ref`) and per `phase01-foundation.md` §AuditEvent (`AuditEvent.id`, `AuditEvent.branch_id`, `AuditEvent.actor_user_id`, `AuditEvent.actor_kind`, `AuditEvent.operation`, `AuditEvent.subject_id`, `AuditEvent.occurred_at`) and per `phase01-foundation.md` §Notification (`Notification.id`, `Notification.event_id`, `Notification.impact_closure_id`, `Notification.impact_appointment_id`, `Notification.audience`, `Notification.channel`, `Notification.status`, `Notification.recipient_ref`, `Notification.destination`, `Notification.template_locale`, `Notification.attempt_count`, `Notification.attempt_due_at`, `Notification.lease_expires_at`, `Notification.provider_ref`, `Notification.failure_code`). FR-002, FR-010, FR-012, FR-013, FR-018.
-- [ ] T009 Implement ordered scheduling locks and transaction routines for timing edits, appointments and closures in `supabase/migrations/0005_clinic_transactions.sql`, calling the locking and status rules in `phase01-foundation.md`. FR-003, FR-004, FR-008, FR-009, FR-018.
-- [ ] T010 Create session verification, staff scope, password-change and test-mode hooks in `src/hooks.server.ts` and `src/lib/server/auth.ts`. Include fail-closed authorization and private response caching rules. FR-005, FR-006, FR-017, SC-002.
-- [ ] T011 [P] Create the external CSS base, shared tokens and accessible control primitives in `src/lib/styles/base.css`, `src/lib/styles/tokens.css` and `src/lib/components/Field.svelte` with `src/lib/components/Field.module.css`. FR-014, FR-015.
+- [x] T003 Define separate local, fake demo and live environment inputs in `.env.example` and `src/lib/server/config.ts`, with fail-closed demo mode and simulated messaging by default. FR-017.
+- [x] T004 Write failing access and scheduling constraints tests in `supabase/tests/access.sql` and `supabase/tests/scheduling.sql`. FR-003 through FR-006, SC-001, SC-002.
+- [x] T005 Create branch, service and hours schema, relationships, indexes and access rules in `supabase/migrations/0001_clinic_configuration.sql` per `phase01-foundation.md` §Branch (`Branch.id`, `Branch.name`, `Branch.time_zone`, `Branch.active`, `Branch.start_spacing_minutes`, `Branch.cleanup_minutes`) and per `phase01-foundation.md` §Service (`Service.id`, `Service.name_en`, `Service.name_tl`, `Service.duration_minutes`, `Service.active`) and per `phase01-foundation.md` §BranchService (`BranchService.branch_id`, `BranchService.service_id`) and per `phase01-foundation.md` §BranchHours (`BranchHours.id`, `BranchHours.branch_id`, `BranchHours.weekday`, `BranchHours.open_local`, `BranchHours.close_local`). FR-001, FR-003, FR-004.
+- [x] T006 Create staff profile, membership and protected read policies in `supabase/migrations/0002_staff_access.sql` per `phase01-foundation.md` §StaffProfile (`StaffProfile.user_id`, `StaffProfile.role`, `StaffProfile.password_change_required`, `StaffProfile.active`) and per `phase01-foundation.md` §StaffBranch (`StaffBranch.user_id`, `StaffBranch.branch_id`). FR-005, FR-006, SC-002.
+- [x] T007 Create appointment, closure and impact schema with overlap and uniqueness rules in `supabase/migrations/0003_booking_and_closure.sql` per `phase01-foundation.md` §Appointment (`Appointment.id`, `Appointment.branch_id`, `Appointment.service_id`, `Appointment.status`, `Appointment.starts_at`, `Appointment.ends_at`, `Appointment.patient_name`, `Appointment.patient_phone`, `Appointment.patient_email`, `Appointment.source`) and per `phase01-foundation.md` §Closure (`Closure.id`, `Closure.branch_id`, `Closure.local_date`) and per `phase01-foundation.md` §ClosureImpact (`ClosureImpact.closure_id`, `ClosureImpact.appointment_id`, `ClosureImpact.messenger_recorded_at`, `ClosureImpact.messenger_recorded_by`). FR-002, FR-003, FR-008, FR-009, FR-011.
+- [x] T008 Create operation receipts, audit events, notification intents and delivery claim rules in `supabase/migrations/0004_audit_and_delivery.sql` per `phase01-foundation.md` §OperationReceipt (`OperationReceipt.scope`, `OperationReceipt.key`, `OperationReceipt.payload_digest`, `OperationReceipt.result_ref`) and per `phase01-foundation.md` §AuditEvent (`AuditEvent.id`, `AuditEvent.branch_id`, `AuditEvent.actor_user_id`, `AuditEvent.actor_kind`, `AuditEvent.operation`, `AuditEvent.subject_id`, `AuditEvent.occurred_at`) and per `phase01-foundation.md` §Notification (`Notification.id`, `Notification.event_id`, `Notification.impact_closure_id`, `Notification.impact_appointment_id`, `Notification.audience`, `Notification.channel`, `Notification.status`, `Notification.recipient_ref`, `Notification.destination`, `Notification.template_locale`, `Notification.attempt_count`, `Notification.attempt_due_at`, `Notification.lease_expires_at`, `Notification.provider_ref`, `Notification.failure_code`). FR-002, FR-010, FR-012, FR-013, FR-018.
+- [x] T009 Implement ordered scheduling locks and transaction routines for timing edits, appointments and closures in `supabase/migrations/0005_clinic_transactions.sql`, calling the locking and status rules in `phase01-foundation.md`. FR-003, FR-004, FR-008, FR-009, FR-018.
+- [x] T010 Create session verification, staff scope, password-change and test-mode hooks in `src/hooks.server.ts` and `src/lib/server/auth.ts`. Include fail-closed authorization and private response caching rules. FR-005, FR-006, FR-017, SC-002.
+- [x] T011 [P] Create the external CSS base, shared tokens and accessible control primitives in `src/lib/styles/base.css`, `src/lib/styles/tokens.css` and `src/lib/components/Field.svelte` with `src/lib/components/Field.module.css`. FR-014, FR-015.
 
 ## Phase 3: User Story 1 - Request a visit (Priority: P1)
 
 **Independent test**: A guest request holds an eligible time. Two guests submitting the same time get exactly one hold and one clear conflict.
 
-- [ ] T012 [P] [US1] Write booking contract, timing and race tests in `tests/contract/booking.test.ts`, `tests/unit/availability.test.ts` and `tests/integration/booking-race.test.ts`. Cover changed payload, repeat and closure race. FR-001 through FR-003, SC-001.
-- [ ] T013 [P] [US1] Write browser coverage for guest progression and both languages in `tests/e2e/public-booking.spec.ts`. FR-002, FR-014, FR-015, SC-005.
-- [ ] T014 [US1] Implement eligible slot reads, revalidation and guest booking calls in `src/lib/server/scheduling.ts`, `src/lib/server/bookings.ts` and `src/routes/api/availability/+server.ts`. Keep contact information out of availability. FR-001 through FR-003.
-- [ ] T015 [US1] Implement the translated public clinic and booking journeys in `src/routes/(public)/+page.svelte`, `src/routes/(public)/book/+page.server.ts`, `src/routes/(public)/book/+page.svelte` and `src/lib/features/booking/Booking.module.css`. Keep current form values on conflict and language toggle. FR-001, FR-002, FR-014, FR-015.
-- [ ] T016 [US1] Implement English and Tagalog dictionaries and public language persistence in `src/lib/features/locale/en.ts`, `src/lib/features/locale/tl.ts`, `src/lib/features/locale/locale.ts` and `src/routes/(public)/+layout.svelte`. FR-014, SC-005.
+- [x] T012 [P] [US1] Write booking contract, timing and race tests in `tests/contract/booking.test.ts`, `tests/unit/availability.test.ts` and `tests/integration/booking-race.test.ts`. Cover changed payload, repeat and closure race. FR-001 through FR-003, SC-001.
+- [x] T013 [P] [US1] Write browser coverage for guest progression and both languages in `tests/e2e/public-booking.spec.ts`. FR-002, FR-014, FR-015, SC-005.
+- [x] T014 [US1] Implement eligible slot reads, revalidation and guest booking calls in `src/lib/server/scheduling.ts`, `src/lib/server/bookings.ts` and `src/routes/api/availability/+server.ts`. Keep contact information out of availability. FR-001 through FR-003.
+- [x] T015 [US1] Implement the translated public clinic and booking journeys in `src/routes/(public)/+page.svelte`, `src/routes/(public)/book/+page.server.ts`, `src/routes/(public)/book/+page.svelte` and `src/lib/features/booking/Booking.module.css`. Keep current form values on conflict and language toggle. FR-001, FR-002, FR-014, FR-015.
+- [x] T016 [US1] Implement English and Tagalog dictionaries and public language persistence in `src/lib/features/locale/en.ts`, `src/lib/features/locale/tl.ts`, `src/lib/features/locale/locale.ts` and `src/routes/(public)/+layout.svelte`. FR-014, SC-005.
 
 ## Phase 4: User Story 2 - Run the clinic calendar (Priority: P1)
 
 **Independent test**: Owner creates a branch account. Staff cannot access records until changing their password, and a connected authorized calendar reflects a saved change.
 
-- [ ] T017 [P] [US2] Write account, branch access, calendar and config scenarios in `tests/contract/staff.test.ts` and `tests/e2e/staff-calendar.spec.ts`. Cover wrong-branch requests, temporary passwords, competing config writes and reconnect. FR-004 through FR-008, SC-002.
-- [ ] T018 [US2] Build owner-driven user provisioning and temporary-password replacement in `src/lib/server/staff.ts` and the paired `+page.server.ts` and `+page.svelte` files under `src/routes/(staff)/staff/team/`, `src/routes/(staff)/staff/login/` and `src/routes/(staff)/staff/password/`. Keep setup failures gated and use shared form styles. FR-005, FR-006, FR-018.
-- [ ] T019 [US2] Implement clinic configuration and its authorized forms in `src/lib/server/configuration.ts`, `src/routes/(staff)/staff/settings/+page.server.ts` and `src/routes/(staff)/staff/settings/+page.svelte`. Reject conflicting hours and include safe field errors. FR-004, FR-018.
-- [ ] T020 [US2] Implement scoped calendar and booking transitions in `src/routes/api/calendar/+server.ts`, `src/routes/(staff)/staff/appointments/+page.server.ts`, `src/routes/(staff)/staff/appointments/+page.svelte` and `src/lib/features/calendar/Calendar.module.css`. Staff-created appointments start confirmed. Expire unreviewed public requests at their start time. FR-006 through FR-008.
-- [ ] T021 [US2] Implement limited private branch invalidation and reconnect refresh in `src/lib/server/calendar-events.ts`, `src/lib/features/calendar/calendar-realtime.ts` and `supabase/migrations/0006_calendar_realtime.sql`. FR-006, FR-007.
+- [x] T017 [P] [US2] Write account, branch access, calendar and config scenarios in `tests/contract/staff.test.ts` and `tests/e2e/staff-calendar.spec.ts`. Cover wrong-branch requests, temporary passwords, competing config writes and reconnect. FR-004 through FR-008, SC-002.
+- [x] T018 [US2] Build owner-driven user provisioning and temporary-password replacement in `src/lib/server/staff.ts` and the paired `+page.server.ts` and `+page.svelte` files under `src/routes/(staff)/staff/team/`, `src/routes/(staff)/staff/login/` and `src/routes/(staff)/staff/password/`. Keep setup failures gated and use shared form styles. FR-005, FR-006, FR-018.
+- [x] T019 [US2] Implement clinic configuration and its authorized forms in `src/lib/server/configuration.ts`, `src/routes/(staff)/staff/settings/+page.server.ts` and `src/routes/(staff)/staff/settings/+page.svelte`. Reject conflicting hours and include safe field errors. FR-004, FR-018.
+- [x] T020 [US2] Implement scoped calendar and booking transitions in `src/routes/api/calendar/+server.ts`, `src/routes/(staff)/staff/appointments/+page.server.ts`, `src/routes/(staff)/staff/appointments/+page.svelte` and `src/lib/features/calendar/Calendar.module.css`. Staff-created appointments start confirmed. Expire unreviewed public requests at their start time. FR-006 through FR-008.
+- [x] T021 [US2] Implement limited private branch invalidation and reconnect refresh in `src/lib/server/calendar-events.ts`, `src/lib/features/calendar/calendar-realtime.ts` and `supabase/migrations/0006_calendar_realtime.sql`. FR-006, FR-007.
 
 ## Phase 5: User Story 3 - Close a branch and contact patients (Priority: P1)
 
 **Independent test**: Close one branch, preview and notify only selected affected visits, then safely retry a simulated failure.
 
-- [ ] T022 [P] [US3] Write closure action, message outcome/retry and idempotency scenarios in `tests/contract/closures.test.ts`, `tests/integration/delivery.test.ts` and `tests/e2e/closures.spec.ts`. Include unknown provider outcome, owner alert loop prevention and unselected recipients. FR-009 through FR-013, FR-018, SC-003.
-- [ ] T023 [US3] Implement closure save, current affected visits and recipient review in `src/lib/server/closures.ts`, `src/routes/(staff)/staff/closures/+page.server.ts`, `src/routes/(staff)/staff/closures/+page.svelte` and `src/lib/features/closures/Closure.module.css`. FR-009 through FR-011.
-- [ ] T024 [US3] Implement provider-neutral intent dispatch, reconciliation and demo result simulation in `src/lib/server/delivery.ts`, `src/lib/server/simulated-delivery.ts` and `src/routes/api/delivery/receipt/+server.ts`. Never dispatch live messages on Hobby. FR-010, FR-012, FR-013, FR-017, FR-018.
-- [ ] T025 [US3] Implement selected send attempts, manual Messenger feedback, outcome views and safe retry in `src/routes/(staff)/staff/closures/+page.server.ts` and `src/lib/features/closures/DeliveryResults.svelte` with `src/lib/features/closures/DeliveryResults.module.css`. FR-010 through FR-013.
-- [ ] T026 [US3] Connect event-to-owner-alert intents for public requests, cancellations, reschedules, closures and failed patient closure sends in `supabase/migrations/0007_owner_alerts.sql` and `src/lib/server/delivery.ts`. FR-012, FR-018.
+- [x] T022 [P] [US3] Write closure action, message outcome/retry and idempotency scenarios in `tests/contract/closures.test.ts`, `tests/integration/delivery.test.ts` and `tests/e2e/closures.spec.ts`. Include unknown provider outcome, owner alert loop prevention and unselected recipients. FR-009 through FR-013, FR-018, SC-003.
+- [x] T023 [US3] Implement closure save, current affected visits and recipient review in `src/lib/server/closures.ts`, `src/routes/(staff)/staff/closures/+page.server.ts`, `src/routes/(staff)/staff/closures/+page.svelte` and `src/lib/features/closures/Closure.module.css`. FR-009 through FR-011.
+- [x] T024 [US3] Implement provider-neutral intent dispatch, reconciliation and demo result simulation in `src/lib/server/delivery.ts`, `src/lib/server/simulated-delivery.ts` and `src/routes/api/delivery/receipt/+server.ts`. Never dispatch live messages on Hobby. FR-010, FR-012, FR-013, FR-017, FR-018.
+- [x] T025 [US3] Implement selected send attempts, manual Messenger feedback, outcome views and safe retry in `src/routes/(staff)/staff/closures/+page.server.ts` and `src/lib/features/closures/DeliveryResults.svelte` with `src/lib/features/closures/DeliveryResults.module.css`. FR-010 through FR-013.
+- [x] T026 [US3] Connect event-to-owner-alert intents for public requests, cancellations, reschedules, closures and failed patient closure sends in `supabase/migrations/0007_owner_alerts.sql` and `src/lib/server/delivery.ts`. FR-012, FR-018.
 
 ## Phase 6: User Story 4 - Install and view while offline (Priority: P2)
 
 **Independent test**: Visit online, install and reopen offline on both phone types. Only approved pages and the dated, de-identified schedule are available.
 
-- [ ] T027 [P] [US4] Write offline, reconnect, storage and authorization scenarios in `tests/e2e/offline.spec.ts` and `tests/contract/snapshot.test.ts`. FR-015, FR-016, SC-004.
-- [ ] T028 [US4] Create the install manifest and scoped offline resource allowlist in `static/manifest.webmanifest` and `src/service-worker.ts`. Include localized offline fallback and private response exclusions. FR-015, FR-016.
-- [ ] T029 [US4] Implement the dated authorized projection and local snapshot lifecycle in `src/routes/api/schedule-snapshot/+server.ts` and `src/lib/features/calendar/offline-schedule.ts`. Clear on logout or known scope change and keep writes online. FR-006, FR-016.
-- [ ] T030 [US4] Add the read-only offline view and install guidance in `src/lib/features/calendar/OfflineSchedule.svelte` with `src/lib/features/calendar/OfflineSchedule.module.css` and public install help in `src/routes/(public)/+layout.svelte`. FR-015, FR-016.
+- [x] T027 [P] [US4] Write offline, reconnect, storage and authorization scenarios in `tests/e2e/offline.spec.ts` and `tests/contract/snapshot.test.ts`. FR-015, FR-016, SC-004.
+- [x] T028 [US4] Create the install manifest and scoped offline resource allowlist in `static/manifest.webmanifest` and `src/service-worker.ts`. Include localized offline fallback and private response exclusions. FR-015, FR-016.
+- [x] T029 [US4] Implement the dated authorized projection and local snapshot lifecycle in `src/routes/api/schedule-snapshot/+server.ts` and `src/lib/features/calendar/offline-schedule.ts`. Clear on logout or known scope change and keep writes online. FR-006, FR-016.
+- [x] T030 [US4] Add the read-only offline view and install guidance in `src/lib/features/calendar/OfflineSchedule.svelte` with `src/lib/features/calendar/OfflineSchedule.module.css` and public install help in `src/routes/(public)/+layout.svelte`. FR-015, FR-016.
 
 ## Phase 7: User Story 5 - Evaluate v2 privately (Priority: P1)
 
 **Independent test**: Exactly the two authorized testers can complete simulated flows, including via the production test URL.
 
-- [ ] T031 [P] [US5] Write test gate and fake-mode assertions in `tests/e2e/private-demo.spec.ts`. Cover signed-out and unauthorized users, protected actions and live provider blocking. FR-017, SC-007.
-- [ ] T032 [US5] Create fake environment fixtures in `supabase/seed.sql` and `tests/fixtures/clinic.ts`. Include two branches, fake recipients and missing-contact examples. Document the two-account production protection check in [Phase 06](phase06-demo.md). FR-017, SC-007.
+- [x] T031 [P] [US5] Write test gate and fake-mode assertions in `tests/e2e/private-demo.spec.ts`. Cover signed-out and unauthorized users, protected actions and live provider blocking. FR-017, SC-007.
+- [x] T032 [US5] Create fake environment fixtures in `supabase/seed.sql` and `tests/fixtures/clinic.ts`. Include two branches, fake recipients and missing-contact examples. Document the two-account production protection check in [Phase 06](phase06-demo.md). FR-017, SC-007.
 - [ ] T033 [US5] Once the private deployment is authorized, set up and verify All Deployments protection and verify both users and all aliases against `docs/implementation/phase07-launch.md`. Keep a copy of the reported Vercel permission with release evidence. FR-017, SC-007.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T034 Verify the production public bundle and network requests using `tests/e2e/public-bundle.spec.ts` and the built manifest. Confirm that no staff calendar scripts load in public booking. FR-001, SC-006.
+- [x] T034 Verify the production public bundle and network requests using `tests/e2e/public-bundle.spec.ts` and the built manifest. Confirm that no staff calendar scripts load in public booking. FR-001, SC-006.
 - [ ] T035 Run phone, keyboard and screen-reader checks against `docs/implementation/phase07-launch.md`. Record review evidence and clinic approval for both languages and the visual design. FR-014 through FR-016, SC-004, SC-005.
 - [ ] T036 After separate approval of providers, spending and dispatch hosting, connect the approved SMS/email adapters and dispatch runner in `src/lib/server/live-delivery.ts` and `src/routes/api/delivery/dispatch/+server.ts`. Verify recipient-safe production-like sends and receipt reconciliation in `tests/integration/live-delivery.test.ts`. FR-010, FR-012, FR-013, FR-019.
 - [ ] T037 Prepare and verify the live approval and recovery steps in `docs/implementation/phase07-launch.md`. Confirm provider suitability, quotas, configured clinic values, restorable backup, v1 visit handover, and an approved process to pause public booking during rollback. FR-019.
@@ -374,6 +374,20 @@ Custom checklist markers belong to the requirements reviewer. Tasks remain unche
 Refreshed by the local documentation sync. Update the business rule and linked specification requirement when clinic policy changes.
 
 - [Project rulebook](../../.specify/memory/constitution.md) · version 1.0.0 · revision 90c59dbaf988.
-- Code inputs: none in this area yet.
+- Code inputs: 279 · revision f85548d625e8.
+
+- [`.env.example`](../../.env.example)
+- [`AGENTS.md`](../../AGENTS.md)
+- [`package-lock.json`](../../package-lock.json)
+- [`package.json`](../../package.json)
+- [`src/app.d.ts`](../../src/app.d.ts)
+- [`src/app.html`](../../src/app.html)
+- [`src/env.ts`](../../src/env.ts)
+- [`src/hooks.server.ts`](../../src/hooks.server.ts)
+- [`src/lib/components/Field.module.css`](../../src/lib/components/Field.module.css)
+- [`src/lib/components/Field.svelte`](../../src/lib/components/Field.svelte)
+- [`src/lib/components/accordion.ts`](../../src/lib/components/accordion.ts)
+- [`src/lib/features/booking/Booking.module.css`](../../src/lib/features/booking/Booking.module.css)
+- 267 more matching files included in the revision.
 
 <!-- docs-sync:end -->

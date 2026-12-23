@@ -1,0 +1,66 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 28px 26px;
+  font-size: 1.0625rem;
+}
+
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.factIcon {
+  display: flex;
+  padding-top: 2px;
+  color: var(--gold);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+a.book {
+  padding: 0 20px;
+  border-radius: 999px;
+}
+
+a.directions {
+  padding: 0 18px;
+  border: 2px solid var(--deep);
+  border-radius: 999px;
+  color: var(--deep);
+}
+
+/* Keeps the outline button see-through on the card. */
+a.directions,
+a.directions:hover {
+  background: transparent;
+}
+
+a.link {
+  color: var(--deep);
+}
+
+a.link:hover {
+  color: var(--ink);
+}
+
+.book:focus-visible,
+.directions:focus-visible,
+.link:focus-visible {
+  outline: 3px solid #1b8fa3;
+  outline-offset: 3px;
+}
+
+/* Phones show BranchCard instead. */
+@media (max-width: 899.98px) {
+  .details {
+    display: none;
+  }
+}

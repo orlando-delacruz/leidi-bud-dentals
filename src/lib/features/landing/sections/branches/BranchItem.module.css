@@ -1,0 +1,113 @@
+.row {
+  border-bottom: 1px solid #e3d8bd;
+}
+
+.selected {
+  background: #f3e8cf;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 20px 28px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: min(1.75rem, 6.6vw);
+  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.selected .name {
+  color: var(--gold);
+}
+
+.address {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+/* Inset, because the card and zoom group clip anything outside. */
+.pick:focus-visible {
+  outline: 3px solid #1b8fa3;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    transition: background-color 0.32s ease;
+  }
+
+  .name {
+    transition: color 0.32s ease;
+  }
+}
+
+/* Phones: the two names form one switch above the map, and the chosen card sits below it. */
+@media (max-width: 899.98px) {
+  .row {
+    display: contents;
+  }
+
+  .pick {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+    margin-bottom: 12px;
+    padding: 4px;
+    border-radius: 999px 0 0 999px;
+    background: #e3d0a0;
+  }
+
+  .row + .row .pick {
+    grid-column: 2;
+    border-radius: 0 999px 999px 0;
+  }
+
+  .label {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    border-radius: 999px;
+  }
+
+  .selected .label {
+    background: #fff;
+  }
+
+  .name,
+  .selected .name {
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 1rem;
+  }
+
+  .address,
+  .pick > svg {
+    display: none;
+  }
+
+  .body {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    border-radius: 0 0 28px 28px;
+    background: #fff;
+  }
+}

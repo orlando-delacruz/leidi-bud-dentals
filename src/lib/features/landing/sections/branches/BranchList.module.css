@@ -1,0 +1,40 @@
+.list {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+  min-width: 0;
+  background: #fdf9f0;
+}
+
+a.link {
+  color: var(--deep);
+}
+
+a.link:hover {
+  color: var(--ink);
+}
+
+.note {
+  margin-top: auto;
+  padding: 20px 28px 24px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.link:focus-visible {
+  outline: 3px solid #1b8fa3;
+  outline-offset: 3px;
+}
+
+@media (max-width: 899.98px) {
+  .list {
+    display: contents;
+  }
+
+  .note {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin: 0;
+    padding: 14px 4px 0;
+  }
+}

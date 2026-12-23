@@ -1,0 +1,30 @@
+section.section {
+  background: #fbf7ec;
+}
+
+.fan {
+  position: relative;
+  width: min(340px, 58vw);
+  aspect-ratio: 620 / 795;
+  margin: 56px auto 0;
+  perspective: 1200px;
+}
+
+/* Fade the stack as one piece, so overlapping cards never look see-through. */
+@media (prefers-reduced-motion: no-preference) {
+  .fan[data-reveal='play'] {
+    animation: fade 0.5s ease-out backwards;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 899.98px) {
+  section.section {
+    background: var(--sand);
+  }
+}

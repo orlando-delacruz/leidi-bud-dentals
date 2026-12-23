@@ -1,0 +1,12 @@
+.svelte-kit/
+build/
+node_modules/
+package-lock.json
+
+# Clinic-owned documentation and tooling are reviewed by hand.
+docs/
+.specify/
+scripts/
+.agents/
+.claude/
+.opencode/

@@ -1,0 +1,41 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  border: 1px solid var(--deep);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.md {
+  min-block-size: 3.1em;
+  padding: 0.6em 1.4em;
+  font-size: 1.0625rem;
+}
+
+.lg {
+  min-block-size: 3.2em;
+  padding: 0.65em 1.2em;
+  font-size: 1.125rem;
+}
+
+.primary,
+.primary:hover {
+  background: var(--deep);
+  color: #fff;
+}
+
+.outline,
+.outline:hover {
+  background: rgb(255 255 255 / 0.6);
+  color: var(--deep);
+}
+
+.button svg {
+  width: 1.3em;
+  height: 1.3em;
+}

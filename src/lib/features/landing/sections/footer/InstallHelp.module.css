@@ -1,0 +1,127 @@
+.wrap {
+  padding: 0 clamp(16px, 4vw, 56px) 24px;
+}
+
+.install {
+  border: 1px solid #ecdfc2;
+  border-radius: 28px;
+  background: linear-gradient(120deg, #fbf5e6, #f4e8c9);
+  font-size: 1rem;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.install summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 16px clamp(16px, 2.5vw, 28px);
+  border-radius: 28px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.install summary::-webkit-details-marker {
+  display: none;
+}
+
+.badge,
+.toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.badge {
+  width: 52px;
+  height: 52px;
+  background: #654405;
+  color: #fff;
+}
+
+.label {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.toggle {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #c9b482;
+  background: #fff;
+  color: #654405;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+/* The plus turns into a close mark while the panel is open. */
+.install[open]:not([data-closing]) .toggle {
+  transform: rotate(45deg);
+  background: #654405;
+  color: #fff;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 4px clamp(16px, 2.5vw, 28px) 20px;
+  list-style: none;
+}
+
+.steps li {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #654405;
+  font-weight: 600;
+}
+
+.steps p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+@media (hover: hover) {
+  .install:hover {
+    border-color: #c9b482;
+    box-shadow: 0 10px 26px rgb(101 68 5 / 0.12);
+  }
+}
+
+@media (max-width: 420px) {
+  .badge {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .install,
+  .toggle {
+    transition: none;
+  }
+}

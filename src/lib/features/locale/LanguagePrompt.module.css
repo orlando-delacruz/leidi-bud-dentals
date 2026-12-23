@@ -1,0 +1,70 @@
+.prompt {
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 2rem 1.5rem 1.5rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: #fffaf0;
+  box-shadow: 0 24px 70px rgb(43 29 5 / 0.35);
+  color: #2b1d05;
+  text-align: center;
+}
+
+.prompt::backdrop {
+  background: rgb(43 29 5 / 0.55);
+}
+
+.title {
+  margin: 0;
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: #5d4f36;
+  font-size: 1rem;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.option {
+  min-height: 3.2em;
+  padding: 0.65em 1em;
+  border: 1px solid #654405;
+  border-radius: 999px;
+  background: #fff;
+  color: #654405;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* English is the default, so it carries the primary style. */
+.option:first-child {
+  background: #654405;
+  color: #fff;
+}
+
+.option:focus-visible {
+  outline: 3px solid #1b8fa3;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prompt[open] {
+    animation: appear 0.3s ease-out;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}

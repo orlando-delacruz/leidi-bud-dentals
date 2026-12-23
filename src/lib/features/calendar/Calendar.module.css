@@ -1,0 +1,394 @@
+.page {
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-6) var(--space-12);
+}
+
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-6);
+}
+
+.pageHeader h1 {
+  font-size: var(--font-size-3xl);
+}
+
+.pageHeader p {
+  color: var(--color-text-muted);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 10rem;
+}
+
+.label {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.control,
+.select {
+  inline-size: 100%;
+  min-block-size: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.control:focus-visible,
+.select:focus-visible {
+  border-color: var(--color-focus);
+  outline: 3px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.smallButton {
+  min-block-size: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.smallButton:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand-strong);
+}
+
+.success {
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-confirmed-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-confirmed-bg);
+  color: var(--color-confirmed-fg);
+  font-weight: var(--font-weight-medium);
+}
+
+.summary {
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+  font-weight: var(--font-weight-medium);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.calendarPanel {
+  align-self: start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.calendarHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.calendarHeader h2 {
+  font-size: var(--font-size-xl);
+}
+
+.calendarMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.liveStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.liveDot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background-color: currentcolor;
+}
+
+.live {
+  border-color: var(--color-confirmed-border);
+  background-color: var(--color-confirmed-bg);
+  color: var(--color-confirmed-fg);
+}
+
+.offline {
+  border-color: var(--color-closure-border);
+  background-color: var(--color-closure-bg);
+  color: var(--color-closure-fg);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.empty {
+  padding-block: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.appointments {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appointment {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.appointment:last-child {
+  border-block-end: 0;
+}
+
+.time {
+  color: var(--color-brand-strong);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.details {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.appointmentHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.status {
+  padding: 1px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: capitalize;
+}
+
+.pending {
+  border-color: var(--color-pending-border);
+  background-color: var(--color-pending-bg);
+  color: var(--color-pending-fg);
+}
+
+.confirmed {
+  border-color: var(--color-confirmed-border);
+  background-color: var(--color-confirmed-bg);
+  color: var(--color-confirmed-fg);
+}
+
+.cancelled,
+.declined {
+  border-color: var(--color-closure-border);
+  background-color: var(--color-closure-bg);
+  color: var(--color-closure-fg);
+}
+
+.expired {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  justify-content: end;
+  gap: var(--space-1);
+  max-inline-size: 16rem;
+}
+
+.actions form {
+  margin: 0;
+}
+
+.actionButton {
+  min-block-size: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.actionButton:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand-strong);
+}
+
+.danger {
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-fg);
+}
+
+.reschedule {
+  flex-basis: 100%;
+}
+
+.reschedule summary {
+  color: var(--color-brand-strong);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.rescheduleForm {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-muted);
+}
+
+.compactField {
+  display: grid;
+  gap: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.error {
+  color: var(--color-danger-fg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.createPanel {
+  align-self: start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.createPanel h2 {
+  margin-block-end: var(--space-1);
+  font-size: var(--font-size-xl);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}
+
+.inlineFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+}
+
+.submit {
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-brand);
+  color: var(--color-brand-contrast);
+  font-weight: var(--font-weight-semibold);
+}
+
+.submit:hover {
+  background-color: var(--color-brand-strong);
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: start;
+  }
+
+  .createPanel {
+    position: sticky;
+    inset-block-start: var(--space-4);
+  }
+}
+
+@media (max-width: 40rem) {
+  .appointment {
+    grid-template-columns: 1fr;
+  }
+
+  .time {
+    font-size: var(--font-size-sm);
+  }
+
+  .actions {
+    justify-content: start;
+    max-inline-size: none;
+  }
+
+  .page {
+    padding-inline: var(--space-4);
+  }
+
+  .calendarPanel,
+  .createPanel {
+    padding: var(--space-3);
+  }
+}

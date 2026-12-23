@@ -20,8 +20,22 @@ Use same-origin forms, server validation and branch authorization for every oper
 Refreshed by the local documentation sync. Update the business rule and linked specification requirement when clinic policy changes.
 
 - [Project rulebook](../.specify/memory/constitution.md) · version 1.0.0 · revision 90c59dbaf988.
-- [Approved feature specification](implementation/phase00-setup.md) · revision ac75d4c8fc6f.
-- Code inputs: none in this area yet.
+- [Approved feature specification](implementation/phase00-setup.md) · revision 1ed970a5da1c.
+- Code inputs: 47 · revision 5dfcb35875e2.
+
+- [`src/hooks.server.ts`](../src/hooks.server.ts)
+- [`src/lib/server/auth.ts`](../src/lib/server/auth.ts)
+- [`src/lib/server/bookings.ts`](../src/lib/server/bookings.ts)
+- [`src/lib/server/calendar-events.ts`](../src/lib/server/calendar-events.ts)
+- [`src/lib/server/calendar.ts`](../src/lib/server/calendar.ts)
+- [`src/lib/server/closures.ts`](../src/lib/server/closures.ts)
+- [`src/lib/server/config.ts`](../src/lib/server/config.ts)
+- [`src/lib/server/configuration.ts`](../src/lib/server/configuration.ts)
+- [`src/lib/server/delivery.ts`](../src/lib/server/delivery.ts)
+- [`src/lib/server/env.ts`](../src/lib/server/env.ts)
+- [`src/lib/server/public-clinic.ts`](../src/lib/server/public-clinic.ts)
+- [`src/lib/server/schedule-snapshot.ts`](../src/lib/server/schedule-snapshot.ts)
+- 35 more matching files included in the revision.
 
 ### Related approved rule text
 

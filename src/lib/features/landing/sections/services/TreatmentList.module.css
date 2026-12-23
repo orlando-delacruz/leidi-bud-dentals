@@ -1,0 +1,173 @@
+.list {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.srows {
+  border-top: 1px solid #dccfb0;
+}
+
+.row {
+  border-bottom: 1px solid #dccfb0;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick[aria-expanded='true'] {
+  color: #0e6f80;
+}
+
+.pick:focus-visible,
+.book:focus-visible {
+  outline: 3px solid #1b8fa3;
+  outline-offset: 3px;
+}
+
+.title {
+  flex: 1;
+}
+
+.text {
+  max-width: 46ch;
+  padding: 0 0 20px 46px;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+
+a.book {
+  margin-top: 28px;
+  border-radius: 999px;
+}
+
+.srows > div:nth-child(2) {
+  --n: 1;
+}
+
+.srows > div:nth-child(3) {
+  --n: 2;
+}
+
+.srows > div:nth-child(4) {
+  --n: 3;
+}
+
+.srows > div:nth-child(5) {
+  --n: 4;
+}
+
+.srows > div:nth-child(6) {
+  --n: 5;
+}
+
+.srows > div:nth-child(7) {
+  --n: 6;
+}
+
+.srows > div:nth-child(8) {
+  --n: 7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-reveal='play']) .srows > div {
+    animation: slide 0.9s var(--glide) calc(var(--n, 0) * 60ms) backwards;
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    translate: 90px 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pick {
+    transition: color 0.32s ease;
+  }
+}
+
+.short,
+.cardTitle {
+  display: none;
+}
+
+@media (max-width: 899.98px) {
+  .srows {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(6px, 2vw, 8px);
+    border: 0;
+  }
+
+  .row {
+    display: contents;
+  }
+
+  .pick {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 76px;
+    padding: 8px 2px;
+    border: 2px solid var(--sand);
+    border-radius: 18px;
+    background: #fdf9ef;
+    color: var(--deep);
+    font-size: clamp(11px, 3.6vw, 14.5px);
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .pick[aria-expanded='true'] {
+    border-color: var(--deep);
+    background: var(--deep);
+    color: #fff;
+  }
+
+  .title {
+    display: none;
+  }
+
+  .short {
+    display: block;
+  }
+
+  .text {
+    grid-column: 1 / -1;
+    order: 1;
+    max-width: none;
+    margin: 4px 0 0;
+    padding: 14px 16px;
+    border-radius: 20px;
+    background: #fbf5e6;
+    color: #4f4229;
+    font-size: 1rem;
+  }
+
+  .cardTitle {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+  }
+
+  a.book {
+    display: none;
+  }
+}

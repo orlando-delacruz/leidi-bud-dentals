@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Leidi Bud Dentals">
+  <rect width="512" height="512" rx="112" fill="#886217" />
+  <circle cx="256" cy="244" r="132" fill="#ffffff" />
+  <path d="M218 172h34v132h78v32h-112z" fill="#654405" />
+  <path d="M254 172h34v164h-34z" fill="#654405" />
+</svg>

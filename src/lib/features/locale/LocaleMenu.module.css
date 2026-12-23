@@ -1,0 +1,88 @@
+/* Used on the landing page and the other public pages, so colours fall back to the app tokens. */
+.menu {
+  --accent: var(--deep, var(--color-brand-strong));
+
+  position: relative;
+  flex: none;
+}
+
+.trigger,
+.option {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.trigger svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chevron {
+  transition: rotate 0.25s ease;
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  rotate: 180deg;
+}
+
+.options {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 150px;
+  padding: 6px;
+  border: 1px solid #e3d8bd;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgb(101 68 5 / 0.18);
+}
+
+.option {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  text-align: left;
+}
+
+.option:hover {
+  background: #f3e8cf;
+}
+
+.option[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.trigger:focus-visible,
+.option:focus-visible {
+  outline: 3px solid #1b8fa3;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

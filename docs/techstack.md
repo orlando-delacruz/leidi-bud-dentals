@@ -24,7 +24,13 @@
 Refreshed by the local documentation sync. Update the business rule and linked specification requirement when clinic policy changes.
 
 - [Project rulebook](../.specify/memory/constitution.md) · version 1.0.0 · revision 90c59dbaf988.
-- [Approved feature specification](implementation/phase00-setup.md) · revision ac75d4c8fc6f.
-- Code inputs: none in this area yet.
+- [Approved feature specification](implementation/phase00-setup.md) · revision 1ed970a5da1c.
+- Code inputs: 5 · revision 5ce13b8051e6.
+
+- [`package-lock.json`](../package-lock.json)
+- [`package.json`](../package.json)
+- [`supabase/config.toml`](../supabase/config.toml)
+- [`tsconfig.json`](../tsconfig.json)
+- [`vite.config.ts`](../vite.config.ts)
 
 <!-- docs-sync:end -->

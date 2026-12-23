@@ -21,13 +21,27 @@ Each component keeps its markup in `.svelte`. Put business logic in TypeScript m
 Refreshed by the local documentation sync. Update the business rule and linked specification requirement when clinic policy changes.
 
 - [Project rulebook](../.specify/memory/constitution.md) · version 1.0.0 · revision 90c59dbaf988.
-- [Approved feature specification](implementation/phase00-setup.md) · revision ac75d4c8fc6f.
-- Code inputs: none in this area yet.
+- [Approved feature specification](implementation/phase00-setup.md) · revision 1ed970a5da1c.
+- Code inputs: 203 · revision df84093af085.
+
+- [`src/lib/components/Field.module.css`](../src/lib/components/Field.module.css)
+- [`src/lib/components/Field.svelte`](../src/lib/components/Field.svelte)
+- [`src/lib/components/accordion.ts`](../src/lib/components/accordion.ts)
+- [`src/lib/features/booking/Booking.module.css`](../src/lib/features/booking/Booking.module.css)
+- [`src/lib/features/booking/BookingSteps.module.css`](../src/lib/features/booking/BookingSteps.module.css)
+- [`src/lib/features/booking/BookingSteps.svelte`](../src/lib/features/booking/BookingSteps.svelte)
+- [`src/lib/features/booking/BranchChoice.svelte`](../src/lib/features/booking/BranchChoice.svelte)
+- [`src/lib/features/booking/Choice.module.css`](../src/lib/features/booking/Choice.module.css)
+- [`src/lib/features/booking/Home.module.css`](../src/lib/features/booking/Home.module.css)
+- [`src/lib/features/booking/ScheduleChoice.svelte`](../src/lib/features/booking/ScheduleChoice.svelte)
+- [`src/lib/features/booking/TreatmentChoice.svelte`](../src/lib/features/booking/TreatmentChoice.svelte)
+- [`src/lib/features/booking/VisitSummary.module.css`](../src/lib/features/booking/VisitSummary.module.css)
+- 191 more matching files included in the revision.
 
 ### Related approved rule text
 
 - **FR-001** The public site MUST show configured branches, bookable services and currently available times. Public availability MUST exclude patient details.
-- **FR-014** The public site MUST provide a one-tap English ↔ Tagalog toggle using clinic-reviewed wording for navigation, clinic information, booking, errors and confirmation. Switching MUST preserve valid booking input.
+- **FR-014** The public site MUST offer English and Tagalog through a language menu, ask for the language on a first visit and default to English, using clinic-reviewed wording for navigation, clinic information, booking, errors and confirmation. Switching MUST preserve valid booking input.
 - **FR-015** The app MUST be installable from Safari on iPhone and Chrome on Android and support keyboard access, visible focus, labeled forms and text status feedback.
 - **FR-016** Offline use MUST allow approved saved clinic pages and a dated, read-only staff schedule with no patient identity or contact details. Account sign-out and known access changes MUST clear saved staff data. All booking changes, closures and sending MUST require connectivity.
 - **SC-006** In a production demo build, opening and submitting the public booking flow loads zero staff calendar scripts. Test the initial entry, route navigation and completion.

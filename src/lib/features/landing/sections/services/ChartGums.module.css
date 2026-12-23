@@ -1,0 +1,11 @@
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-reveal='play']) .gumg {
+    animation: fade 0.8s var(--glide) 0.3s backwards;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

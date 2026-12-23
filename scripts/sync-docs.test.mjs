@@ -77,6 +77,21 @@ test('a broken managed section stops synchronization before writing documents', 
   assert.equal(await read(`${feature}/phase00-setup.md`), originalSpec);
 });
 
+test('sync leaves the canonical implementation review report untouched', async (t) => {
+  const { write, read, run } = await workspace(t);
+  const report =
+    '# Implementation review\r\n\r\n## Executive summary\r\n\r\nSentinel report content.\r\n\r\n' +
+    '<!-- implementation-review:v1\r\n{"findings":[],"history":[]}\r\n-->\r\n';
+  await write('docs/review/implementation-review.md', report);
+  await write('src/lib/server/review.ts', 'export const revision = 1;');
+
+  const first = run();
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(await read('docs/review/implementation-review.md'), report);
+  assert.doesNotMatch(await read('docs/review/implementation-review.md'), /docs-sync:start/);
+  assert.equal(run('--check').status, 0);
+});
+
 test('watch refreshes the docs when a source file is added', async (t) => {
   const { root, write, read, run } = await workspace(t);
   assert.equal(run().status, 0);

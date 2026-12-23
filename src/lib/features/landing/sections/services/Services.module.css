@@ -1,0 +1,33 @@
+.services {
+  background: #fff;
+}
+
+.head {
+  margin-bottom: 40px;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px 72px;
+}
+
+@media (max-width: 899.98px) {
+  .head {
+    margin-bottom: 16px;
+  }
+
+  .grid {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .grid > * {
+    flex: none;
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+  }
+}

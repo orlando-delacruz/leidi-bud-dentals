@@ -1,0 +1,90 @@
+.right {
+  grid-column: 3;
+  grid-row: 1;
+  padding: calc(150px + var(--f) * 1.7) 0 40px 36px;
+}
+
+.review {
+  margin: 0;
+  padding-top: 22px;
+  border-top: 1px solid #b99a55;
+}
+
+.review blockquote {
+  margin: 12px 0 0;
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.review figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+@media (max-width: 1099px) {
+  .right {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-height: 2399px) {
+  @supports (animation-timeline: view()) {
+    .right {
+      animation-name: away;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --tl-hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes away {
+  58.8% {
+    opacity: 0;
+    translate: 0 -35px;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -60px;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .right {
+    position: relative;
+    z-index: 3;
+    order: 3;
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    margin-top: -56px;
+    padding: 0 0 16px;
+    animation: none !important;
+  }
+
+  .review {
+    padding: 12px 18px 14px;
+    border: 1px solid rgb(227 208 160 / 0.8);
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgb(101 68 5 / 0.18);
+  }
+
+  .review > :first-child {
+    justify-content: center;
+  }
+
+  .review blockquote {
+    margin-top: 6px;
+    font-size: clamp(1rem, 4.5vw, 1.1875rem);
+  }
+
+  .review figcaption {
+    margin-top: 4px;
+    font-size: 0.875rem;
+  }
+}

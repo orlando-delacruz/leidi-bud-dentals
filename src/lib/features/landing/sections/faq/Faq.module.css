@@ -1,0 +1,45 @@
+section.section {
+  background: radial-gradient(ellipse 46% 62% at 50% 56%, #f3e2b8 0%, rgb(250 248 243 / 0) 100%)
+    #faf8f3;
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 56px;
+  align-items: stretch;
+}
+
+.intro {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.faqs {
+  display: flex;
+  flex: 1.55 1 440px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (max-width: 899.98px) {
+  .layout {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .intro {
+    display: contents;
+  }
+
+  .intro > :last-child {
+    order: 1;
+  }
+
+  .faqs {
+    flex: none;
+  }
+}

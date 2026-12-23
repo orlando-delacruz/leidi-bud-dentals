@@ -1,0 +1,11 @@
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-reveal='play']) .late {
+    animation: fade 0.7s var(--glide) 0.9s backwards;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

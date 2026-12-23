@@ -1,0 +1,17 @@
+.chart {
+  position: relative;
+  flex: 1 1 340px;
+  min-width: 0;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.teeth {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.teeth {
+  will-change: transform;
+}

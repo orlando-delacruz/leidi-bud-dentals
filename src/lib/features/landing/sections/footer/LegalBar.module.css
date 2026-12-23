@@ -1,0 +1,24 @@
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 32px;
+  padding: 20px clamp(24px, 7vw, 104px) 28px;
+  border-top: 1px solid #dccfb0;
+  font-size: 1rem;
+}
+
+.legal span {
+  margin-right: auto;
+  color: var(--muted);
+}
+
+.legal a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}

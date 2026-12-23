@@ -1,0 +1,62 @@
+.timeline {
+  position: relative;
+  margin-top: 40px;
+  padding-bottom: 64px;
+}
+
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #ddd5c4;
+}
+
+.fill {
+  width: 3px;
+  background: var(--gold);
+}
+
+.dot {
+  position: absolute;
+  left: -8px;
+  bottom: -9px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #cbc2af;
+}
+
+.dotLit {
+  background: var(--gold);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  margin: 0;
+  padding: 24px 0 0;
+  list-style: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    transition: height 0.5s ease;
+  }
+
+  .dot {
+    transition:
+      stroke 0.5s ease,
+      fill 0.5s ease,
+      background-color 0.5s ease;
+  }
+}
+
+@media (max-width: 339.98px) {
+  .line {
+    left: 10px;
+  }
+}

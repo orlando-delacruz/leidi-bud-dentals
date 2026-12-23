@@ -40,6 +40,13 @@ These commands and scenarios define checks for the future implementation. They r
 | Android Chrome and iPhone Safari | Install, reopen visited pages and an approved limited schedule offline, reject offline writes, then reconnect and refresh. Inspect browser storage and sign-out behavior. |
 | Private deployment | Developer and Yenyen open the production link and finish a booking and simulated closure. A signed-out browser and an uninvited account are denied for pages, actions and aliases. |
 
+## Automated evidence collected
+
+- 2026-12-04: Chromium, mobile Chrome and iPhone Safari journeys passed for public booking, staff access, closures, live refresh, offline fallback and saved schedules.
+- 2026-12-04: keyboard tab order reached the skip link, brand, language controls, booking fields, and install disclosure with visible focus rings.
+- 2026-12-04: the offline schedule reopened without patient names or contact details, and sign-out cleared local storage.
+- Pending human review: VoiceOver/TalkBack/NVDA checks, final English and Tagalog wording approval, visual-design sign-off, and clinic approval.
+
 ## Before live release
 
 After the private demo, approve live hosting, providers and SMS spending. Before real patient data is used, approve privacy wording, record retention and privacy-request ownership, then verify backup recovery. Before public booking opens, approve the clinic settings and wording, shut down v1 booking, and reserve outstanding promised v1 visits in v2.
@@ -124,7 +131,21 @@ The approved clinic rules are recorded in [business-rules](../business-rules/br0
 Refreshed by the local documentation sync. Update the business rule and linked specification requirement when clinic policy changes.
 
 - [Project rulebook](../../.specify/memory/constitution.md) · version 1.0.0 · revision 90c59dbaf988.
-- [Approved feature specification](phase00-setup.md) · revision ac75d4c8fc6f.
-- Code inputs: none in this area yet.
+- [Approved feature specification](phase00-setup.md) · revision 1ed970a5da1c.
+- Code inputs: 279 · revision f85548d625e8.
+
+- [`.env.example`](../../.env.example)
+- [`AGENTS.md`](../../AGENTS.md)
+- [`package-lock.json`](../../package-lock.json)
+- [`package.json`](../../package.json)
+- [`src/app.d.ts`](../../src/app.d.ts)
+- [`src/app.html`](../../src/app.html)
+- [`src/env.ts`](../../src/env.ts)
+- [`src/hooks.server.ts`](../../src/hooks.server.ts)
+- [`src/lib/components/Field.module.css`](../../src/lib/components/Field.module.css)
+- [`src/lib/components/Field.svelte`](../../src/lib/components/Field.svelte)
+- [`src/lib/components/accordion.ts`](../../src/lib/components/accordion.ts)
+- [`src/lib/features/booking/Booking.module.css`](../../src/lib/features/booking/Booking.module.css)
+- 267 more matching files included in the revision.
 
 <!-- docs-sync:end -->

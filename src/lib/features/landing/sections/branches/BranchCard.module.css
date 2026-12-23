@@ -1,0 +1,77 @@
+/* Phones only: three even rows and one main button. Wider screens use BranchDetails. */
+.card {
+  display: none;
+}
+
+@media (max-width: 899.98px) {
+  .card {
+    display: block;
+    padding: 6px clamp(14px, 4.6vw, 20px) clamp(14px, 4.6vw, 20px);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 72px;
+    padding-block: 10px;
+    border-bottom: 1px solid #efe6d0;
+  }
+
+  .row:nth-of-type(3) {
+    border-bottom: 0;
+  }
+
+  .row > svg {
+    flex: none;
+    color: var(--gold);
+  }
+
+  .row > div {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  .row strong,
+  .row span {
+    display: block;
+  }
+
+  .row strong {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .row span {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .row span + strong {
+    margin-top: 8px;
+  }
+
+  .row a {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #f3e8cf;
+    color: var(--deep);
+  }
+
+  .row a:focus-visible,
+  a.book:focus-visible {
+    outline: 3px solid #1b8fa3;
+    outline-offset: 3px;
+  }
+
+  a.book {
+    display: flex;
+    margin-top: 6px;
+  }
+}

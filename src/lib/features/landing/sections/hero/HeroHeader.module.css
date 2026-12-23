@@ -1,0 +1,145 @@
+/* Fixed over the hero. Only the bar itself takes clicks, so the gaps around the pill stay usable. */
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.header a:focus-visible,
+.header button:focus-visible {
+  outline: 3px solid #1b8fa3;
+  outline-offset: 3px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.9vw, 28px);
+  width: 100%;
+  max-width: 1328px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  pointer-events: auto;
+}
+
+.floating .bar {
+  width: calc(100% - 24px);
+  max-width: 1240px;
+  gap: clamp(12px, 1.4vw, 28px);
+  margin-top: 12px;
+  /* Equal, generous room on both ends so the logo and button sit inside the curve. */
+  padding: 12px clamp(20px, 2.4vw, 32px);
+  border-color: rgb(227 208 160 / 0.8);
+  background: rgb(255 251 240 / 0.86);
+  box-shadow: 0 12px 32px rgb(101 68 5 / 0.16);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.floating .nav {
+  gap: clamp(12px, 1.4vw, 28px);
+}
+
+.floating .brand img {
+  width: auto;
+  height: 2.6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar,
+  .brand img {
+    transition:
+      max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      margin 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+}
+
+.brand {
+  display: flex;
+  margin-right: auto;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: clamp(14px, 1.9vw, 28px);
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* Slimmer than the shared button. */
+.header .bar .headBook {
+  flex: none;
+  min-block-size: 48px;
+}
+
+@media (max-width: 1099px) {
+  .nav {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .header .bar .headBook {
+    display: none;
+  }
+
+  .bar {
+    gap: 8px;
+    padding-inline: 16px;
+  }
+
+  .floating .bar {
+    width: calc(100% - 16px);
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 340px) {
+  .floating .bar {
+    padding-inline: 12px;
+  }
+}
+
+/* The smallest phones have no room for the logo mark beside the language menu. */
+@media (max-width: 340px) {
+  .brand img {
+    display: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  /* The bottom bar carries Book on phones. */
+  .header.landing .bar .headBook {
+    display: none;
+  }
+}
+
+/* Smaller brand text so the language button stays inside the pill. */
+@media (max-width: 340px) {
+  .header .brand span span:first-child {
+    font-size: 0.9375rem;
+  }
+
+  .header .brand span span:last-child {
+    font-size: 0.8125rem;
+  }
+}

@@ -1,0 +1,104 @@
+.bmap {
+  position: relative;
+  flex: 1.9 1 420px;
+  min-width: 0;
+  min-height: 500px;
+  overflow: hidden;
+  background: #cbc2b2;
+}
+
+.mlayer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 800px;
+  height: 620px;
+  margin: -310px 0 0 -400px;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.attribution {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 4px 10px;
+  background: rgb(253 249 240 / 0.92);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.crease {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(43 29 5 / 0.42) 0,
+    rgb(43 29 5 / 0) 16.6%,
+    rgb(255 255 255 / 0.3) 16.7%,
+    rgb(43 29 5 / 0.1) 33.3%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mlayer {
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@media (max-width: 760px) {
+  .bmap {
+    min-height: 400px;
+  }
+
+  .mlayer {
+    scale: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bmap[data-reveal='play'] {
+    transform-origin: 0 50%;
+    animation: unfold 1.3s var(--glide) 0s backwards;
+  }
+  .bmap[data-reveal='play'] .crease {
+    animation: crease 1.3s var(--glide) 0s backwards;
+  }
+  @media (max-width: 760px) {
+    .bmap[data-reveal='play'] {
+      transform-origin: 50% 0;
+      animation-name: unfold-down;
+    }
+  }
+}
+
+@keyframes unfold {
+  from {
+    transform: rotateY(88deg);
+  }
+}
+@keyframes unfold-down {
+  from {
+    transform: rotateX(-80deg);
+  }
+}
+@keyframes crease {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .mlayer {
+    scale: 0.65;
+  }
+}
