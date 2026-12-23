@@ -156,12 +156,10 @@ Check each Tagalog line. Write a better version under "Correction", or leave it 
 | questions.1.a | Yes. The clinic sees patients of all ages.                                                                   | Oo. Tumatanggap kami ng lahat ng edad.                                                           |            |
 | questions.2.q | How can I pay?                                                                                               | Paano magbayad?                                                                                  |            |
 | questions.2.a | Cash, GCash, Maya, and major credit or debit cards. Ask the clinic about installments for bigger treatments. | Cash, GCash, Maya, at major credit o debit card. Itanong ang hulugan para sa malalaking gamutan. |            |
-| questions.3.q | Is teeth whitening safe?                                                                                     | Ligtas ba ang teeth whitening?                                                                   |            |
-| questions.3.a | Yes, when a dentist does it. The treatment is adjusted to your teeth to limit sensitivity.                   | Oo, kung dentista ang gagawa. Iniaakma ito sa ngipin mo para mabawasan ang pangingilo.           |            |
-| questions.4.q | How far ahead can I book?                                                                                    | Gaano kaaga puwedeng mag-book?                                                                   |            |
-| questions.4.a | You can pick any open time from today up to 60 days ahead.                                                   | Hanggang 60 araw mula ngayon, sa anumang bakanteng oras.                                         |            |
-| questions.5.q | How do I cancel or change my appointment?                                                                    | Paano magkansela o magpalit ng oras?                                                             |            |
-| questions.5.a | Call or message the clinic and they will update it for you.                                                  | Tumawag o mag-message sa klinika. Kami na ang bahala.                                            |            |
+| questions.3.q | How far ahead can I book?                                                                                    | Gaano kaaga puwedeng mag-book?                                                                   |            |
+| questions.3.a | You can pick any open time from today up to 60 days ahead.                                                   | Hanggang 60 araw mula ngayon, sa anumang bakanteng oras.                                         |            |
+| questions.4.q | How do I cancel or change my appointment?                                                                    | Paano magkansela o magpalit ng oras?                                                             |            |
+| questions.4.a | Call or message the clinic and they will update it for you.                                                  | Tumawag o mag-message sa klinika. Kami na ang bahala.                                            |            |
 
 ## Footer
 

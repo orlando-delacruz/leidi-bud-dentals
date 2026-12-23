@@ -33,7 +33,6 @@ For each line: tick if correct, or write the correct value.
 - [ ] Walk-ins are accepted during clinic hours
 - [ ] Patients of all ages are seen
 - [ ] Payment: cash, GCash, Maya, major credit and debit cards; installments on request
-- [ ] Whitening safety wording
 - [ ] Booking is open up to 60 days ahead
 - [ ] Cancel or change by calling or messaging
 

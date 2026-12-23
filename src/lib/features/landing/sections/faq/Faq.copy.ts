@@ -18,10 +18,6 @@ export const copy = {
         a: 'Cash, GCash, Maya, and major credit or debit cards. Ask the clinic about installments for bigger treatments.'
       },
       {
-        q: 'Is teeth whitening safe?',
-        a: 'Yes, when a dentist does it. The treatment is adjusted to your teeth to limit sensitivity.'
-      },
-      {
         q: 'How far ahead can I book?',
         a: 'You can pick any open time from today up to 60 days ahead.'
       },
@@ -50,10 +46,6 @@ export const copy = {
       {
         q: 'Paano magbayad?',
         a: 'Cash, GCash, Maya, at major credit o debit card. Itanong ang hulugan para sa malalaking gamutan.'
-      },
-      {
-        q: 'Ligtas ba ang teeth whitening?',
-        a: 'Oo, kung dentista ang gagawa. Iniaakma ito sa ngipin mo para mabawasan ang pangingilo.'
       },
       {
         q: 'Gaano kaaga puwedeng mag-book?',
