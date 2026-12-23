@@ -8,6 +8,7 @@ import {
   localDateInZone,
   localDateTimeToUtc
 } from '#lib/server/calendar.ts';
+import { actionFailure, answerAppointment } from '#lib/server/appointment-actions.ts';
 import {
   isoWeekday,
   loadCalendarWeek,
@@ -137,26 +138,6 @@ function calendarUrl(branchId: string, date: string, saved?: string): string {
   return `/staff/appointments?${params.toString()}`;
 }
 
-function actionFailure(action: string, error: { code?: string }) {
-  if (error.code === '42501') {
-    return fail(403, { action, formError: 'access_denied' });
-  }
-
-  if (error.code === '23514' || error.code === '23P01') {
-    return fail(409, { action, formError: 'conflict' });
-  }
-
-  if (error.code === 'P0002') {
-    return fail(404, { action, formError: 'not_found' });
-  }
-
-  if (error.code === '23505') {
-    return fail(409, { action, formError: 'duplicate' });
-  }
-
-  return fail(503, { action, formError: 'unavailable' });
-}
-
 async function branchTimeZone(locals: App.Locals, branchId: string): Promise<string | null> {
   if (!locals.supabase) return null;
 
@@ -243,15 +224,21 @@ export const actions: Actions = {
   },
 
   confirm: async ({ request, locals }) => {
-    return transition(request, locals, 'confirm', 'confirm_appointment');
+    return answerAppointment(request, locals, 'confirm', (branchId, date) =>
+      calendarUrl(branchId, date, 'confirm')
+    );
   },
 
   decline: async ({ request, locals }) => {
-    return transition(request, locals, 'decline', 'decline_appointment');
+    return answerAppointment(request, locals, 'decline', (branchId, date) =>
+      calendarUrl(branchId, date, 'decline')
+    );
   },
 
   cancel: async ({ request, locals }) => {
-    return transition(request, locals, 'cancel', 'cancel_appointment');
+    return answerAppointment(request, locals, 'cancel', (branchId, date) =>
+      calendarUrl(branchId, date, 'cancel')
+    );
   },
 
   reschedule: async ({ request, locals }) => {
@@ -295,37 +282,3 @@ export const actions: Actions = {
     redirect(303, calendarUrl(branchId, date, 'reschedule'));
   }
 };
-
-async function transition(
-  request: Request,
-  locals: App.Locals,
-  action: 'confirm' | 'decline' | 'cancel',
-  rpc: 'confirm_appointment' | 'decline_appointment' | 'cancel_appointment'
-) {
-  if (!locals.user || !locals.staff || !locals.supabase) {
-    return fail(401, { action, formError: 'sign_in_required' });
-  }
-
-  const form = await request.formData();
-  const appointmentId = read(form, 'appointmentId');
-  const branchId = read(form, 'branchId');
-  const date = read(form, 'date');
-
-  if (
-    !isUuid(appointmentId) ||
-    !isUuid(branchId) ||
-    !canAccessBranch(locals, branchId) ||
-    !isValidIsoDate(date)
-  ) {
-    return fail(403, { action, formError: 'access_denied' });
-  }
-
-  const result = await locals.supabase.rpc(rpc, {
-    p_operation_key: randomUUID(),
-    p_appointment_id: appointmentId
-  });
-
-  if (result.error) return actionFailure(action, result.error);
-
-  redirect(303, calendarUrl(branchId, date, action));
-}

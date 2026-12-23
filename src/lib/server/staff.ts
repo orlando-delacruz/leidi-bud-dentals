@@ -43,8 +43,8 @@ export function createStaffAdminClient(): SupabaseClient | null {
   });
 }
 
-export function staffHomePath(isOwner: boolean): string {
-  return isOwner ? '/staff/team' : '/staff/appointments';
+export function staffHomePath(): string {
+  return '/staff/dashboard';
 }
 
 export async function listTeam(admin: SupabaseClient): Promise<TeamData> {

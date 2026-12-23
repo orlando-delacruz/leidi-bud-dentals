@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
+  import { page } from '$app/state';
   import { invalidateAll } from '$app/navigation';
   import type { PageProps } from './$types';
   import {
@@ -23,7 +24,10 @@
 
   let filterDate = $state(untrack(() => data.date));
   let selectedId = $state('');
-  let newVisit = $state<{ from: string | null } | null>(null);
+  // The Dashboard's "New visit" link opens the panel right away.
+  let newVisit = $state<{ from: string | null } | null>(
+    untrack(() => (page.url.searchParams.has('new') ? { from: null } : null))
+  );
   let lastCalendarDate = untrack(() => data.date);
   let liveStatus = $state<CalendarRealtimeStatus>('connecting');
   let refreshTimer: ReturnType<typeof setTimeout> | null = null;

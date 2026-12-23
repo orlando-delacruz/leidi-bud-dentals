@@ -19,6 +19,7 @@
   );
 
   const links = $derived([
+    { route: '/(staff)/staff/dashboard', icon: 'dashboard', label: 'Dashboard' },
     { route: '/(staff)/staff/appointments', icon: 'calendar', label: 'Calendar' },
     { route: '/(staff)/staff/closures', icon: 'closures', label: 'Closures' },
     { route: '/(public)/offline', icon: 'saved', label: 'Saved schedule' },

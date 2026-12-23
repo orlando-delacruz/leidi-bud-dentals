@@ -7,9 +7,7 @@ export const load: PageServerLoad = ({ locals }) => {
   if (locals.user && locals.staffSession) {
     redirect(
       303,
-      locals.staffSession.profile.password_change_required
-        ? '/staff/password'
-        : staffHomePath(locals.staffSession.isOwner)
+      locals.staffSession.profile.password_change_required ? '/staff/password' : staffHomePath()
     );
   }
 };
@@ -44,9 +42,6 @@ export const actions: Actions = {
       return fail(403, { formError: 'access_denied' as const, email });
     }
 
-    redirect(
-      303,
-      staff.profile.password_change_required ? '/staff/password' : staffHomePath(staff.isOwner)
-    );
+    redirect(303, staff.profile.password_change_required ? '/staff/password' : staffHomePath());
   }
 };

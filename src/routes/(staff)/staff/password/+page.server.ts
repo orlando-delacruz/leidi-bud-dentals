@@ -8,7 +8,7 @@ export const load: PageServerLoad = ({ locals }) => {
   }
 
   if (!locals.staffSession.profile.password_change_required) {
-    redirect(303, staffHomePath(locals.staffSession.isOwner));
+    redirect(303, staffHomePath());
   }
 };
 
@@ -23,7 +23,7 @@ export const actions: Actions = {
     }
 
     if (!locals.staffSession.profile.password_change_required) {
-      redirect(303, staffHomePath(locals.staffSession.isOwner));
+      redirect(303, staffHomePath());
     }
 
     const form = await request.formData();
@@ -56,6 +56,6 @@ export const actions: Actions = {
       return fail(503, { formError: 'gate_retry' as const });
     }
 
-    redirect(303, staffHomePath(locals.staffSession.isOwner));
+    redirect(303, staffHomePath());
   }
 };

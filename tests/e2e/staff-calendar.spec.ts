@@ -88,14 +88,14 @@ test.describe('staff calendar journey', () => {
     await page.getByTestId('staff-confirm-password').fill(newPassword);
     await page.getByTestId('staff-password-submit').click();
 
-    await expect(page).toHaveURL(/\/staff\/appointments/);
-    await expect(page.getByTestId('staff-calendar')).toBeVisible();
+    await expect(page).toHaveURL(/\/staff\/dashboard/);
+    await expect(page.getByTestId('staff-dashboard')).toBeVisible();
 
     await page.getByTestId('staff-signout').click();
     await expect(page).toHaveURL(/\/staff\/login/);
 
     await signIn(page, gateEmail, newPassword);
-    await expect(page).toHaveURL(/\/staff\/appointments/);
+    await expect(page).toHaveURL(/\/staff\/dashboard/);
   });
 
   test('owner creates a staff account that must set a password', async ({ page }) => {
@@ -276,5 +276,46 @@ test.describe('staff calendar journey', () => {
     await row.getByRole('button').click();
     await detail.getByRole('button', { name: 'Cancel visit' }).click();
     await expect(row).toContainText('cancelled', { timeout: 10_000 });
+  });
+
+  test('the dashboard shows only assigned branches and answers a request', async ({ page }) => {
+    test.setTimeout(45_000);
+
+    const own = `Own Request ${randomUUID().slice(0, 8)}`;
+    const other = `Other Request ${randomUUID().slice(0, 8)}`;
+    const request = (branch: typeof fixture.clinicA, day: string, name: string) => ({
+      id: randomUUID(),
+      branch_id: branch.branchId,
+      service_id: branch.serviceId,
+      status: 'pending',
+      starts_at: localSlot(day, 16),
+      ends_at: localSlot(day, 16, 40),
+      patient_name: name,
+      patient_phone: '+639000000407',
+      patient_email: null,
+      source: 'guest'
+    });
+    const inserted = await admin
+      .from('appointments')
+      .insert([
+        request(fixture.clinicA, fixture.monday, own),
+        request(fixture.clinicB, fixture.tuesday, other)
+      ]);
+    expect(inserted.error).toBeNull();
+
+    await signIn(page, staffAEmail, password);
+    await expect(page).toHaveURL(/\/staff\/dashboard/);
+    const dashboard = page.getByTestId('staff-dashboard');
+    await expect(dashboard).toContainText(own);
+    await expect(dashboard).not.toContainText(other);
+    await expect(dashboard).not.toContainText('Staff Test Branch B');
+
+    await page.getByRole('button', { name: `Confirm ${own}` }).click();
+    await expect(page.getByRole('status')).toContainText('Appointment confirmed.');
+    await expect(page.getByTestId('dashboard-request').filter({ hasText: own })).toHaveCount(0);
+
+    // Its "New visit" link opens the booking panel on the calendar.
+    await page.getByRole('link', { name: 'New visit' }).click();
+    await expect(page.getByRole('dialog', { name: 'New visit' })).toBeVisible();
   });
 });
