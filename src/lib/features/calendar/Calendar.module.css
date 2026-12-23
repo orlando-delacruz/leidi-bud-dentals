@@ -475,7 +475,7 @@
   font-weight: var(--font-weight-medium);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 62rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr) minmax(19rem, 23.75rem);
   }

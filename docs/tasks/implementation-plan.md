@@ -13,7 +13,7 @@ As of 2026-12-24, on branch `develop`, pushed to [GitHub](https://github.com/orl
 
 Stages 1 to 6 are built and committed (sidebar, Calendar, Dashboard, Closures, Team, Settings and Saved schedule). The login page is committed too.
 
-- [ ] Stage 7, final check: every staff page on desktop, tablet and phone, the full test run (including contract, integration and `supabase test db`), `npm run build`, and a review of the access rules.
+- [x] Stage 7, final check: staff pages on desktop, tablet and phone sizes, static checks, build, unit, contract, integration, database and Chromium browser tests, and an access-rules review. The tablet calendar layout was fixed. iPhone Safari (WebKit) was not run; real devices are listed under small follow-ups.
 
 Design reference: [admin panel canvas](https://claude.ai/artifact/9Bgsq4hLeAp9CKmkGfxhyL).
 
@@ -60,6 +60,8 @@ Listed in [phase 00](../implementation/phase00-setup.md) and the [launch guide](
 
 - [ ] Turn off "Allow new users to sign up" in the Supabase Authentication settings (not confirmed done)
 - [ ] Update the [cloud coding guide](../cloud-coding.md), which still says there is no hosted preview
+- [ ] Tests fail against the seeded database: `seed.sql` opening days overlap test branches, and two database tests and one contract test expect only their own branches
+- [ ] Run the browser tests on WebKit (iPhone Safari)
 - [ ] Try the new pages and the gallery on a real Android phone, iPhone and touchpad
 - [ ] One calendar live-update test failed once, then passed 12 of 12 reruns. Watch for it.
 - [ ] Remove old practice data from the local database ("Demo" and "Staff Cleaning" services, two inactive "Staff Test" branches)
