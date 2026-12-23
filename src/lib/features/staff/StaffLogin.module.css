@@ -236,6 +236,33 @@
   text-decoration: none;
 }
 
+.hint,
+.fieldError {
+  margin-block-start: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.fieldError {
+  font-weight: 500;
+  color: var(--color-danger-fg);
+}
+
+/* Narrow phones: let a long title wrap. */
+@media (max-width: 22.5rem) {
+  .content h1 {
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+/* A longer title leaves room for the rules beside it. */
+@media (max-width: 37.49rem) {
+  .content h1.long {
+    font-size: clamp(1.25rem, 6.2vw, 1.5rem);
+  }
+}
+
 /* Short phones: tighten so the whole form fits. */
 @media (max-width: 899px) and (max-height: 700px) {
   .sheet {

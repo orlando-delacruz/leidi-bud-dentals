@@ -1,0 +1,318 @@
+/* The staff theme. Every staff page reads these, so it restyles them together. */
+.app {
+  --color-canvas: #f7f5f0;
+  --color-text: #2b1d05;
+  --color-text-muted: #6b5d44;
+  --color-border: #e8e1d2;
+  --color-border-strong: #94866a;
+  --color-surface-muted: #efeadf;
+  --color-brand: #654405;
+  --color-brand-strong: #4a3203;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  display: flex;
+  min-block-size: 100dvh;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: 'Figtree', system-ui, sans-serif;
+}
+
+.app h1 {
+  font-family: 'Cinzel', Georgia, serif;
+  color: #3a2604;
+}
+
+.side {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  inline-size: 15.75rem;
+  block-size: 100dvh;
+  overflow: hidden auto;
+  padding: 1.5rem 1rem;
+  background: #2b1b04;
+  color: #ecdfc2;
+}
+
+.strands {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  fill: none;
+  stroke: #f0cf85;
+  stroke-opacity: 0.09;
+  pointer-events: none;
+}
+
+.side > :not(.strands) {
+  position: relative;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding-inline: 0.375rem;
+  text-decoration: none;
+}
+
+.mark {
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: auto;
+}
+
+.name {
+  display: block;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #fbe6ad;
+}
+
+.panel {
+  display: block;
+  font-size: 0.875rem;
+  color: #cdb98d;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-block-start: 2rem;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.875rem;
+  color: #e2d3b0;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  background: #3d2a0b;
+  color: #ffffff;
+}
+
+.nav a[aria-current='page'] {
+  background: #dcb055;
+  color: #2b1b04;
+  font-weight: 600;
+}
+
+/* A rule between the daily pages and the owner's pages. */
+.nav .owner {
+  margin-block-start: 1.25rem;
+  position: relative;
+}
+
+.nav .owner::before {
+  position: absolute;
+  inset-block-start: -0.875rem;
+  inset-inline: 0.875rem;
+  block-size: 1px;
+  background: #57400f;
+  content: '';
+}
+
+.nav .owner ~ .owner {
+  margin-block-start: 0;
+}
+
+.nav .owner ~ .owner::before {
+  content: none;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-block-start: auto;
+  padding-block-start: 1rem;
+  padding-inline-start: 0.375rem;
+}
+
+.who {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  color: #cdb98d;
+}
+
+.who strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: #ffffff;
+}
+
+.signout {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #fbe6ad;
+}
+
+.signout:hover {
+  background: #3d2a0b;
+}
+
+.side :focus-visible {
+  outline-color: #fbe6ad;
+}
+
+.main {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Tablet: icons only. Names stay available to screen readers. */
+@media (min-width: 48rem) and (max-width: 68.74rem) {
+  .side {
+    align-items: center;
+    inline-size: 5.5rem;
+    padding: 1.25rem 0.75rem;
+  }
+
+  .label,
+  .brandText,
+  .who {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .brand {
+    padding: 0;
+  }
+
+  .nav a {
+    justify-content: center;
+    inline-size: 3.5rem;
+    min-block-size: 3.5rem;
+    padding: 0;
+  }
+
+  .account {
+    padding-inline-start: 0;
+  }
+}
+
+/* Phone: a top bar, and the menu along the bottom. */
+@media (max-width: 47.99rem) {
+  .app {
+    flex-direction: column;
+  }
+
+  .side {
+    z-index: 20;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    block-size: 4.25rem;
+    overflow: visible;
+    padding: 0.625rem 0.75rem 0.625rem 1rem;
+  }
+
+  .side > .strands {
+    position: absolute;
+  }
+
+  .side > .brand {
+    gap: 0.75rem;
+    padding: 0;
+  }
+
+  .mark {
+    inline-size: 1.75rem;
+  }
+
+  .panel {
+    display: none;
+  }
+
+  .side > .nav {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    flex-direction: row;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0.5rem 0.5rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: #2b1b04;
+  }
+
+  .nav a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    min-block-size: 3.25rem;
+    padding: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .nav .owner {
+    margin: 0;
+  }
+
+  .nav .owner::before {
+    content: none;
+  }
+
+  /* The saved schedule moves up beside Sign out. */
+  .nav a.saved {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 3.75rem;
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    min-block-size: 0;
+  }
+
+  .saved .label,
+  .who {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .account {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Room for the bottom menu. */
+  .main {
+    padding-block-end: 5rem;
+  }
+}

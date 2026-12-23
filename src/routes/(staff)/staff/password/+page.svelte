@@ -1,10 +1,13 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import type { PageProps } from './$types';
-  import Field from '#lib/components/Field.svelte';
-  import styles from '#lib/features/staff/Staff.module.css';
+  import LoginBackdrop from '#lib/features/staff/LoginBackdrop.svelte';
+  import PasswordField from '#lib/features/staff/PasswordField.svelte';
+  import styles from '#lib/features/staff/StaffLogin.module.css';
 
   let { form }: PageProps = $props();
+
+  let busy = $state(false);
 
   const messages: Record<string, string> = {
     session_expired: 'Sign in again to change your password.',
@@ -19,48 +22,94 @@
       : null
   );
   const fields = $derived(form && 'fields' in form ? (form.fields as Record<string, string>) : {});
+  const tooShort = $derived(fields.newPassword === 'short');
+  const mismatch = $derived(fields.confirmPassword === 'mismatch');
 </script>
 
 <svelte:head>
-  <title>Set a permanent password · Leidi Bud Dentals</title>
+  <title>Set your password · Leidi Bud Dentals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Figtree:wght@400;500;600&display=swap"
+  />
 </svelte:head>
 
-<div class={styles.authPage}>
-  <section class={styles.card}>
-    <h1>Set a permanent password</h1>
-    <p class={styles.intro}>Replace the temporary password before opening clinic records.</p>
+<div class={styles.page}>
+  <LoginBackdrop />
 
-    {#if errorMessage}
-      <div class={styles.summary} role="alert">{errorMessage}</div>
-    {/if}
+  <div class={styles.sheet}>
+    <div class={styles.content}>
+      <div>
+        <h1 class={styles.long}><span>Set your password</span></h1>
+        <div class={styles.rule} aria-hidden="true"><span></span></div>
+        <p class={styles.intro}>Replace the temporary one to continue.</p>
+      </div>
 
-    <form method="POST" use:enhance class={styles.form}>
-      <Field
-        id="staff-new-password"
-        name="newPassword"
-        type="password"
-        label="New password"
-        required
-        autocomplete="new-password"
-        hint="Use at least 8 characters."
-        error={fields.newPassword === 'short' ? 'Use at least 8 characters.' : undefined}
-        data-testid="staff-new-password"
-      />
+      <form
+        method="POST"
+        class={styles.form}
+        use:enhance={() => {
+          busy = true;
+          return async ({ update }) => {
+            await update();
+            busy = false;
+          };
+        }}
+      >
+        {#if errorMessage}
+          <div class={styles.alert} role="alert">
+            <span>{errorMessage}</span>
+          </div>
+        {/if}
 
-      <Field
-        id="staff-confirm-password"
-        name="confirmPassword"
-        type="password"
-        label="Confirm new password"
-        required
-        autocomplete="new-password"
-        error={fields.confirmPassword === 'mismatch' ? 'Passwords do not match.' : undefined}
-        data-testid="staff-confirm-password"
-      />
+        <div>
+          <PasswordField
+            id="staff-new-password"
+            name="newPassword"
+            label="New password"
+            autocomplete="new-password"
+            invalid={tooShort}
+            aria-describedby="staff-new-password-hint"
+            data-testid="staff-new-password"
+          />
+          <p
+            id="staff-new-password-hint"
+            class={tooShort ? styles.fieldError : styles.hint}
+            aria-live="polite"
+          >
+            Use at least 8 characters.
+          </p>
+        </div>
 
-      <button type="submit" class={styles.submit} data-testid="staff-password-submit">
-        Save password
-      </button>
-    </form>
-  </section>
+        <div>
+          <PasswordField
+            id="staff-confirm-password"
+            name="confirmPassword"
+            label="Repeat new password"
+            autocomplete="new-password"
+            invalid={mismatch}
+            aria-describedby={mismatch ? 'staff-confirm-password-error' : undefined}
+            data-testid="staff-confirm-password"
+          />
+          {#if mismatch}
+            <p id="staff-confirm-password-error" class={styles.fieldError} aria-live="polite">
+              Passwords do not match.
+            </p>
+          {/if}
+        </div>
+
+        <button
+          type="submit"
+          class={styles.submit}
+          disabled={busy}
+          data-lift
+          data-testid="staff-password-submit"
+        >
+          {busy ? 'Saving' : 'Save password'}
+        </button>
+      </form>
+    </div>
+  </div>
 </div>

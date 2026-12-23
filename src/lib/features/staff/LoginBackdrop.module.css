@@ -24,10 +24,6 @@
   pointer-events: none;
 }
 
-.strands path {
-  vector-effect: non-scaling-stroke;
-}
-
 /* The tooth takes whatever height the form leaves, up to a phone-sized cap. */
 .mark {
   position: relative;
@@ -97,7 +93,8 @@
     max-block-size: 32.5rem;
   }
 
-  .wordmark {
+  /* The sign-in design shows the tooth alone here. */
+  .wordmark.captioned {
     display: none;
   }
 }

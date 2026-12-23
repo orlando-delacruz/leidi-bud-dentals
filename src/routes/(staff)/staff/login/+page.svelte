@@ -3,11 +3,11 @@
   import { resolve } from '$app/paths';
   import type { PageProps } from './$types';
   import LoginBackdrop from '#lib/features/staff/LoginBackdrop.svelte';
+  import PasswordField from '#lib/features/staff/PasswordField.svelte';
   import styles from '#lib/features/staff/StaffLogin.module.css';
 
   let { form }: PageProps = $props();
 
-  let showPassword = $state(false);
   let busy = $state(false);
 
   const messages: Record<string, string> = {
@@ -38,7 +38,7 @@
 </svelte:head>
 
 <div class={styles.page}>
-  <LoginBackdrop />
+  <LoginBackdrop caption="Login" />
 
   <div class={styles.sheet}>
     <div class={styles.content}>
@@ -91,38 +91,16 @@
           </div>
         </div>
 
-        <div class={styles.field}>
-          <label for="staff-password">Password</label>
-          <div class="{styles.box} {badCredentials ? styles.invalid : ''}">
-            <svg class={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="5" y="10.5" width="14" height="10" rx="3" />
-              <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-            </svg>
-            <input
-              id="staff-password"
-              name="password"
-              type={showPassword ? 'text' : 'password'}
-              required
-              autocomplete="current-password"
-              placeholder="Your password"
-              aria-invalid={badCredentials ? 'true' : undefined}
-              aria-describedby={badCredentials ? 'staff-login-error' : undefined}
-              data-testid="staff-login-password"
-            />
-            <button
-              type="button"
-              class={styles.reveal}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              onclick={() => (showPassword = !showPassword)}
-            >
-              <svg class={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-                <circle cx="12" cy="12" r="3" />
-                {#if showPassword}<path d="m4 4 16 16" />{/if}
-              </svg>
-            </button>
-          </div>
-        </div>
+        <PasswordField
+          id="staff-password"
+          name="password"
+          label="Password"
+          autocomplete="current-password"
+          placeholder="Your password"
+          invalid={badCredentials}
+          aria-describedby={badCredentials ? 'staff-login-error' : undefined}
+          data-testid="staff-login-password"
+        />
 
         <button
           type="submit"
