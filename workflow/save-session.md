@@ -8,73 +8,66 @@ Written by `/save`, read by `/load`. Only the text between the markers changes.
 
 ## 1. Session Metadata
 
-- Saved at: 2026-12-23 (local)
+- Saved at: 2026-12-24 (local)
 - Repository: `C:\Users\SSD-ORLANDO\Documents\Project\leidi-buds-v2`
-- Branch: `develop`; HEAD: `14bc1cd`
+- Remote: `origin` = https://github.com/orlando-delacruz/leidi-bud-dentals (public)
+- Branch: `develop`; HEAD: `5468dd7` (same as `origin/develop`)
 - Tool and model: Claude Code (desktop); Claude Sonnet 5.6 and Opus 5.6
-- Objective: opening animation, then more v1 images and gallery / testimonial changes on the landing page.
-- Phase: all requests built. Animation committed; everything after it is uncommitted.
-- Context: long session, compacted twice; earlier details come from the compaction summary.
+- Objective: redesign the login page and staff panel, push to GitHub, set up coding from a phone.
+- Context: long session, compacted and rewound at times; some details come from summaries.
 
 ## 2. Current Project State
 
-- Homepage plays a gold tooth opening animation on every load (skipped for `#` links and reduced motion): `src/lib/features/landing/opening/`.
-- Gallery: 8 photos in the 3D fan, rotating endlessly, swipe by touch and touchpad, tap opens a full-screen lightbox (`sections/gallery/`: `fan.ts`, `spin.ts`, `GalleryLightbox.*`).
-- Testimonials: two-line quotes with "Read more"; tap opens a full review modal with close and previous / next (`ReviewDialog.*`).
-- Ask card after the FAQ shows the dentist drawing `ask-dentist.webp`.
-- Treatment cards have no pictures (same content as HEAD).
-- Dev server was on port 5173 in the app terminal tab `c1` (assumed still running; not rechecked).
-- Private design canvas for the animation: https://claude.ai/artifact/MC3KWh7DXrFpeucHgn7S4A
+- Login page and all staff pages are redesigned: sidebar (icon bar on tablet, bottom menu on phone), Dashboard (first page after sign-in), Calendar with week strip and open-time booking, Closures with month view, Team, Settings (Branches and Services tabs), Saved schedule, Set password.
+- Modules: `src/lib/features/{staff,calendar,closures,dashboard}/`, `src/lib/server/{calendar-week,dashboard,appointment-actions}.ts`, `src/routes/api/calendar/slots/`.
+- Design references (private canvases): admin panel https://claude.ai/artifact/9Bgsq4hLeAp9CKmkGfxhyL ; login https://claude.ai/artifact/Fs56zuYK4Wn4zUFvYcq8A2
+- Phone coding: `.claude/settings.json` SessionStart hook runs `scripts/cloud-setup.sh`; steps in `docs/cloud-coding.md`.
+- Dev server answered on port 5173 at save time.
 
 ## 3. Important Decisions
 
-- Animation plays on every page load (owner choice).
-- Gallery keeps the fan design; owner rejected a flat scrolling strip.
-- Owner removed from the site: dentist and logo gallery cards, tooth-gap photo, two illustration scenes, three filling drawings, sealant drawing. Do not add them back.
-- Keep the existing visual design when adding behavior.
-- Keep `.svelte`, `.module.css`, `.ts` separate; pill buttons at most 2 words with icons; short text in English and Tagalog; no new dependencies.
-- Commit, push, deploy and database reset only when the owner asks. Creating a GitHub repository was proposed and is NOT approved.
+- Dashboard for owner and staff (assigned branches only); it is the first page after sign-in.
+- Built in stages; each stage committed after the owner said to.
+- Owner confirmed (2026-12-24) having consent to post the patient photos publicly; the written consent itself was not seen, and the clinic checklist boxes are still unticked.
+- Price editing is still undecided (view only).
+- No new dependencies; commit and push only when the owner asks; deploy and database reset need approval.
 
 ## 4. Completed Work
 
-- Commit `14bc1cd`: opening animation.
-- Uncommitted: gallery, testimonials, ask card, new photos (`child`, `elder`, `smile-pair`, `ask-dentist`), consent lines in `workflow/landing/clinic-checklist.md`, tests `tests/e2e/gallery.spec.ts`, `tests/e2e/reviews.spec.ts`, `tests/unit/gallery-fan.test.ts`.
+- Commits `f858399` to `5468dd7` on `develop`: gallery and reviews, login, staff frame, calendar, dashboard, closures, team and settings, saved schedule plus task list, cloud setup.
+- `main` and `develop` pushed. `main` holds only the initial setup.
+- Remaining tasks written to `docs/tasks/implementation-plan.md` (written before the last two commits and the push: its "stage 6 not committed" and "nothing pushed" lines are now out of date).
 
 ## 5. Git Working Tree
 
-- Staged: none (verified).
-- Unstaged, this session: `sections/faq/AskCard.*`, `sections/gallery/` (7 files), `sections/testimonials/` (4 files), `workflow/landing/clinic-checklist.md`.
-- Deleted, this session: `src/lib/features/landing/assets/g5.webp`.
-- Untracked, this session: 4 `.webp` assets, `GalleryLightbox.*`, `fan.ts`, `spin.ts`, `ReviewDialog.*`, 3 test files.
-- Four `sections/services/` files show as modified but have no content difference (line endings only; verified).
-- This save changes `workflow/save-session.md` (not committed).
-- No Git remote was configured at the last check (not rechecked).
+- Staged, unstaged, untracked: none before this save (verified).
+- This save changes `workflow/save-session.md` (this session; not committed or pushed).
 
 ## 6. Pending Tasks
 
-- No owner request is open. Uncommitted work waits for the owner to ask for a commit.
-- Written consent is needed before the patient photos go live (parent's consent for the child).
-- Try on a real phone, iPhone and touchpad. Not tried.
-- Known limits told to the owner: review cards may cut a word midway; 320px phones may need a short scroll in the review modal; no visible Pause button in the gallery.
-- Owner decision still open: private repo `orlando-afhomes/leidi-buds-v2` and push.
-- Seen, not investigated: `supabase_vector` container keeps restarting; service worker failed to register in the dev browser pane.
-- From the previous snapshot, not revisited: clinic confirmations (`workflow/landing/clinic-checklist.md`), native Tagalog review (`workflow/landing/tagalog-review.md`, now also the new strings), staff price editing, hosted setup, implementation review batches (`docs/review/implementation-review.md`, need approval).
+- Owner: connect Claude to GitHub at claude.ai/code as `orlando-delacruz`, then try a phone session on the `develop` branch.
+- Stage 7 final check: all staff pages on three sizes, contract, integration and `supabase test db` tests, `npm run build`, access-rule review.
+- Open review findings (4 high, 6 medium), clinic confirmations and release tasks: see `docs/tasks/implementation-plan.md`. Review fixes need approval.
+- Update `docs/ui.md` and `docs/ux.md`; `node scripts/sync-docs.mjs --check` reported docs out of date.
+- Real phone, iPhone and touchpad checks.
 
 ## 7. Verification State
 
-- After the last change (drawing removal): `npm run check` 0 errors / 0 warnings, lint clean, Prettier clean, unit tests 75 of 75.
-- Browser tests `gallery reviews opening smoke public-bundle`: 39 of 39 passed before the last removal; not rerun after it.
-- Not performed: booking and staff browser tests, database / contract / integration tests, real devices.
-- For browser tests that include public-bundle, set branches `f1000000-0000-4000-8000-000000000001` and `...002` to `active=false` first, then back to `true` (container `supabase_db_leidi-buds-v2`). Both were active after the last run. Two "Staff Test" branches stay off.
+- Last full run (before the stage 6 commit): `npm run check` 0 errors, lint and Prettier clean, unit tests 83 of 83, browser tests `staff-calendar closures offline smoke public-bundle` 51 of 51.
+- `gallery` and `reviews` browser tests last passed before stage 1 (18 of 18 with repeats).
+- One calendar live-update test failed once, then passed 12 of 12.
+- Not performed: build, contract, integration and database tests; `public-booking` after stage 5 fix; real devices; any cloud session.
+- For staff browser tests, set branches `f1000000-0000-4000-8000-000000000001` and `...002` to `active=false` first (container `supabase_db_leidi-buds-v2`), then back to `true`. Both are active now; two "Staff Test" branches stay off.
+- Local database has old practice data ("Demo" and "Staff Cleaning" services).
 
 ## 8. Next Session Instructions
 
-- First action: wait for the owner's request; offer a commit only if asked about next steps.
-- Files to inspect before more UI work: `src/lib/features/landing/sections/`.
-- Warnings: do not discard uncommitted files; do not deploy patient photos without consent.
+- First action: wait for the owner's request.
+- `gh` on this laptop was switched to `orlando-delacruz` for the push; the owner can return with `gh auth switch --user orlando-afhomes`.
+- Warnings: the repository is public; never commit `.env` files or real patient data. `supabase/seed.sql` holds a local-only test password.
 
 ## 9. Execution Recommendation
 
-- UI tweaks and commit: Sonnet 5.6, medium. Database or access-rule changes: Opus 5.6, high.
+- UI tweaks and docs: Sonnet 5.6, medium. Review findings, access rules or database changes: Opus 5.6, high. Ultracode off.
 
 <!-- SESSION_SNAPSHOT_END -->

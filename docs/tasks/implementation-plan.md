@@ -1,12 +1,11 @@
 # Remaining tasks
 
-As of 2026-12-23, on branch `develop`. Nothing has been pushed (no Git remote is set up).
+As of 2026-12-24, on branch `develop`, pushed to [GitHub](https://github.com/orlando-delacruz/leidi-bud-dentals).
 
 ## 1. Finish the admin panel redesign
 
-Stages 1 to 5 are built and committed (sidebar, Calendar, Dashboard, Closures, Team and Settings). The login page is committed too.
+Stages 1 to 6 are built and committed (sidebar, Calendar, Dashboard, Closures, Team, Settings and Saved schedule). The login page is committed too.
 
-- [ ] Commit stage 6: the new Saved schedule page, and the Dashboard saving the offline copy. Built and tested, not committed.
 - [ ] Stage 7, final check: every staff page on desktop, tablet and phone, the full test run (including contract, integration and `supabase test db`), `npm run build`, and a review of the access rules.
 
 Design reference: [admin panel canvas](https://claude.ai/artifact/9Bgsq4hLeAp9CKmkGfxhyL).
@@ -46,7 +45,8 @@ Listed in [phase 00](../implementation/phase00-setup.md) and the [launch guide](
 - [ ] Phone, keyboard and screen-reader checks, and clinic approval in both languages (T035)
 - [ ] Real SMS and email sending (T036)
 - [ ] Live approval and recovery steps (T037)
-- [ ] Hosted setup: decide on a private GitHub repository, then push and deploy
+- [ ] Hosted setup: deploy. The GitHub repository is public for now; consider making it private.
+- [ ] Connect Claude to GitHub and try a session from the phone ([guide](../cloud-coding.md))
 
 ## 5. Small follow-ups
 
