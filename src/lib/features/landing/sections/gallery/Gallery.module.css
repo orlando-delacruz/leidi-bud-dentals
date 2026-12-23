@@ -8,6 +8,28 @@ section.section {
   aspect-ratio: 620 / 795;
   margin: 56px auto 0;
   perspective: 1200px;
+  /* Sideways swipes turn the fan; up and down still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.pause {
+  position: absolute;
+  left: 50%;
+  translate: -50% 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--deep);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--deep);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pause:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Fade the stack as one piece, so overlapping cards never look see-through. */

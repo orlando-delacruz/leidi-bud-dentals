@@ -1,11 +1,11 @@
 .card {
   --s: 0;
 
+  position: relative;
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   width: min(560px, 92%);
-  min-height: 460px;
   margin: 0;
   padding: clamp(28px, 4vw, 48px) clamp(24px, 3.6vw, 44px) 36px;
   border-radius: 32px;
@@ -60,6 +60,8 @@
 }
 
 .quoteTitle {
+  display: -webkit-box;
+  overflow: hidden;
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 2.4vw, 1.75rem);
@@ -67,13 +69,44 @@
   line-height: 1.2;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  /* Two lines at most, so one long title does not stretch every card. */
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
+/* Exactly two lines; ReviewCard shortens a longer quote to fit. */
 .quoteText {
+  height: 3.2em;
   margin-top: 16px;
+  overflow: hidden;
   color: #4d4028;
   font-size: 1.1875rem;
   line-height: 1.6;
+  /* Fill each line; balancing would leave a gap. */
+  text-wrap: wrap;
+}
+
+.more {
+  white-space: nowrap;
+}
+
+.more b {
+  color: var(--deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* The whole card opens the full review. */
+.open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: no-preference) {

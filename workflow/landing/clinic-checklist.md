@@ -25,6 +25,8 @@ For each line: tick if correct, or write the correct value.
 - [ ] Each patient mouth photo in the gallery has the patient's consent
 - [ ] Dr. Julienne Leidi Galabit: name spelling and photos are approved
 - [ ] Other people's photos (for example the footer smile photo) are licensed for use
+- [ ] Gallery, child before/after photo: a parent's written consent
+- [ ] Gallery, woman and older man before/after photos: each patient's written consent
 
 ## FAQ answers
 

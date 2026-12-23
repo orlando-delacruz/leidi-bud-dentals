@@ -12,7 +12,7 @@
   background: var(--sand);
   box-shadow: 0 26px 50px rgb(43 29 5 / 0.3);
   cursor: pointer;
-  z-index: 4;
+  touch-action: pan-y;
 }
 
 .card img {
@@ -37,64 +37,8 @@
   background: #85745c;
 }
 
-.logo {
-  background: linear-gradient(160deg, #fffaf0, #ecd9a6);
-}
-
-.logo img {
-  width: 46%;
-  height: auto;
-  margin: 0 auto;
-}
-
-.card[data-d='1'] {
-  --s: 71;
-
-  transform: translateX(71%) translateZ(-245px) rotateY(-45deg);
-  z-index: 3;
-}
-
-.card[data-d='-1'] {
-  --s: -71;
-
-  transform: translateX(-71%) translateZ(-245px) rotateY(45deg);
-  z-index: 3;
-}
-
-.card[data-d='2'] {
-  --s: 135;
-
-  transform: translateX(135%) translateZ(-620px) rotateY(-50deg);
-  z-index: 2;
-}
-
-.card[data-d='-2'] {
-  --s: -135;
-
-  transform: translateX(-135%) translateZ(-620px) rotateY(50deg);
-  z-index: 2;
-}
-
-.card[data-d='3'] {
-  --s: 195;
-
-  transform: translateX(195%) translateZ(-980px) rotateY(-50deg);
-  z-index: 1;
-}
-
-.card[data-d='-3'] {
-  --s: -195;
-
-  transform: translateX(-195%) translateZ(-980px) rotateY(50deg);
-  z-index: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .card {
-    transition:
-      transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1),
-      filter 0.22s ease;
-  }
+.card.whole img {
+  object-fit: contain;
 }
 
 @media (prefers-reduced-motion: no-preference) {

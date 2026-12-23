@@ -1,0 +1,86 @@
+.dialog {
+  width: min(640px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 30px 70px rgb(43 29 5 / 0.35);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(30 20 3 / 0.6);
+}
+
+/* The page behind stays put while reading. */
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  /* Room for the longest review, so the arrows stay put while stepping. */
+  min-height: min(34rem, calc(100dvh - 32px));
+  margin: 0;
+  padding: clamp(20px, 5vw, 40px);
+}
+
+.body > form {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f5ecd6;
+  color: var(--deep);
+  cursor: pointer;
+}
+
+.body > div[role='img'] {
+  gap: 4px;
+}
+
+.body blockquote {
+  margin: 20px 0 28px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.text {
+  margin-top: 16px;
+  color: #4d4028;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: rise 0.3s ease-out;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}

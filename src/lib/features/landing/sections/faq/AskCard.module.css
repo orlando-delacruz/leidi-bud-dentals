@@ -10,17 +10,15 @@
 }
 
 .badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 108px;
-  height: 108px;
+  width: 132px;
+  height: 132px;
+  padding: 10px;
   border-radius: 50%;
-  background: var(--gold);
+  background: #fff;
   box-shadow:
-    0 0 0 3px #fff,
+    0 0 0 3px var(--gold),
     0 10px 40px 14px rgb(214 184 119 / 0.45);
-  color: #fff;
+  object-fit: contain;
 }
 
 .askTitle {

@@ -12,11 +12,7 @@
   font:
     600 1.125rem/1.2 'Figtree',
     sans-serif;
-  opacity: 0;
-}
-
-:global([data-d='0']) .caption {
-  opacity: 1;
+  opacity: var(--caption, 0);
 }
 
 .badge {
@@ -29,10 +25,4 @@
   border-radius: 50%;
   background: #fff;
   color: var(--deep);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .caption {
-    transition: opacity 0.4s ease;
-  }
 }

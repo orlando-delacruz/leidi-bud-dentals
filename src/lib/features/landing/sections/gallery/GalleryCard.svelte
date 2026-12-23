@@ -6,24 +6,26 @@
   type Props = {
     src: string;
     tone: (typeof cards)[number]['tone'];
-    seat: number;
+    whole: boolean;
     label: string;
     caption: string;
-    onpick: () => void;
+    /** Starting seat; the fan moves it from there. */
+    style: string;
+    onopen: () => void;
   };
 
-  let { src, tone, seat, label, caption, onpick }: Props = $props();
+  let { src, tone, whole, label, caption, style, onopen }: Props = $props();
 </script>
 
 <button
   type="button"
-  class="{styles.card} {tone ? styles[tone] : ''}"
-  data-d={seat}
+  class="{styles.card} {tone ? styles[tone] : ''} {whole ? styles.whole : ''}"
+  data-card
+  {style}
   aria-label={label}
-  aria-pressed={seat === 0}
-  onclick={onpick}
+  onclick={onopen}
 >
-  <img {src} alt="" />
+  <img {src} alt="" draggable="false" />
   {#if caption}
     <GalleryCaption text={caption} />
   {/if}

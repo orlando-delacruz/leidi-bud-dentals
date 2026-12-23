@@ -47,7 +47,10 @@ export const copy = {
     anonymous: 'Anonymous',
     patient: 'Patient',
     previous: 'Previous review',
-    next: 'Next review'
+    next: 'Next review',
+    readMore: 'Read more',
+    openReview: 'Read full review',
+    close: 'Close'
   },
   tl: {
     eyebrow: 'Testimonials',
@@ -59,6 +62,9 @@ export const copy = {
     anonymous: 'Anonymous',
     patient: 'Pasyente',
     previous: 'Nakaraang review',
-    next: 'Susunod na review'
+    next: 'Susunod na review',
+    readMore: 'Basahin pa',
+    openReview: 'Basahin ang buong review',
+    close: 'Isara'
   }
 };
