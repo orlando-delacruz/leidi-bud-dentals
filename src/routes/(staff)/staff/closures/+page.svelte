@@ -189,6 +189,7 @@
             date={data.date}
             today={data.today}
             openWeekdays={data.openWeekdays}
+            openDates={data.openDates}
             closedDates={data.closedDates}
           />
 

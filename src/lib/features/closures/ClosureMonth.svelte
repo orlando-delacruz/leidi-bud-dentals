@@ -11,15 +11,17 @@
     /** ISO weekdays (1 is Monday) on which the branch has hours. */
     openWeekdays: number[];
     closedDates: string[];
+    /** Dates with one-day hours. */
+    openDates: string[];
   }
 
-  let { branchId, date, today, openWeekdays, closedDates }: Props = $props();
+  let { branchId, date, today, openWeekdays, closedDates, openDates }: Props = $props();
 
   const cells = $derived(monthCells(date));
   const href = (day: string) =>
     `${resolve('/(staff)/staff/closures')}?branch=${branchId}&date=${day}`;
   const works = (day: string) =>
-    openWeekdays.includes(new Date(`${day}T00:00:00Z`).getUTCDay() || 7);
+    openDates.includes(day) || openWeekdays.includes(new Date(`${day}T00:00:00Z`).getUTCDay() || 7);
   const note = (day: string) =>
     closedDates.includes(day) ? ', closed' : works(day) ? ', open' : ', no clinic';
 </script>

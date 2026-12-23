@@ -5,6 +5,8 @@ import {
   loadBranchHours,
   loadConfiguration,
   loadConflictingVisits,
+  loadOneDayHours,
+  saveOneDayHours,
   saveBranchDetails,
   saveBranchTiming,
   saveOffering,
@@ -13,6 +15,7 @@ import {
   type HourWindowInput
 } from '#lib/server/configuration.ts';
 import { createStaffAdminClient } from '#lib/server/staff.ts';
+import { localDateInZone } from '#lib/server/calendar.ts';
 
 const emptyConfiguration = {
   branches: [],
@@ -20,6 +23,8 @@ const emptyConfiguration = {
   groups: [],
   offerings: [],
   hours: [],
+  oneDayHours: [],
+  today: '',
   selectedBranchId: null,
   unavailable: true
 };
@@ -39,10 +44,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     null;
 
   const hours = selected ? await loadBranchHours(locals.supabase, selected.id) : [];
+  const today = localDateInZone(new Date(), selected?.timeZone ?? 'Asia/Manila');
+  const oneDayHours = selected ? await loadOneDayHours(locals.supabase, selected.id, today) : [];
 
   return {
     ...configuration,
     hours,
+    oneDayHours,
+    today,
     selectedBranchId: selected?.id ?? null,
     unavailable: false
   };
@@ -133,6 +142,28 @@ export const actions: Actions = {
     });
 
     return actionFailure('timing', result, locals.supabase);
+  },
+
+  saveOneDay: async ({ request, locals }) => {
+    if (!locals.isOwner || !locals.user || !locals.supabase) {
+      return fail(403, { action: 'oneDay', formError: 'access_denied' });
+    }
+
+    const form = await request.formData();
+    const windows = parseHours(form.get('windows'));
+
+    if (!windows) {
+      return fail(400, { action: 'oneDay', fields: { oneDay: 'invalid' } });
+    }
+
+    const result = await saveOneDayHours(locals.supabase, {
+      operationKey: randomUUID(),
+      branchId: String(form.get('branchId') ?? ''),
+      date: String(form.get('date') ?? ''),
+      windows
+    });
+
+    return actionFailure('oneDay', result, locals.supabase);
   },
 
   saveService: async ({ request, locals }) => {

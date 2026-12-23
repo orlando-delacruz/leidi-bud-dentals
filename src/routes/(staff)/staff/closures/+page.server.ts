@@ -43,6 +43,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       isOwner: locals.isOwner,
       today: '',
       openWeekdays: [] as number[],
+      openDates: [] as string[],
       closedDates: [] as string[]
     };
   }
@@ -60,17 +61,25 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const branch = workspace.selectedBranch;
   let openWeekdays: number[] = [];
   let closedDates: string[] = [];
+  let openDates: string[] = [];
 
   if (branch && !workspace.unavailable) {
-    const [hours, closures] = await Promise.all([
+    const [hours, closures, oneDay] = await Promise.all([
       locals.supabase.from('branch_hours').select('weekday').eq('branch_id', branch.id),
       locals.supabase
         .from('closures')
         .select('local_date')
         .eq('branch_id', branch.id)
         .gte('local_date', monthStart(workspace.date))
+        .lt('local_date', monthStart(workspace.date, 1)),
+      locals.supabase
+        .from('branch_date_hours')
+        .select('local_date')
+        .eq('branch_id', branch.id)
+        .gte('local_date', monthStart(workspace.date))
         .lt('local_date', monthStart(workspace.date, 1))
     ]);
+    openDates = (oneDay.data ?? []).map((row) => row.local_date as string);
     openWeekdays = [...new Set((hours.data ?? []).map((row) => row.weekday as number))];
     closedDates = (closures.data ?? []).map((row) => row.local_date as string);
   }
@@ -80,6 +89,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     isOwner: locals.isOwner,
     today: localDateInZone(new Date(), branch?.timeZone ?? 'Asia/Manila'),
     openWeekdays,
+    openDates,
     closedDates
   };
 };

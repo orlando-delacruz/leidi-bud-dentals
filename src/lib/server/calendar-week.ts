@@ -29,9 +29,11 @@ export interface WeekData {
   closed: boolean;
 }
 
+/** A weekly window has `weekday`; a one-day window has `local_date`. */
 export interface HourRow {
   branch_id: string;
-  weekday: number;
+  weekday?: number;
+  local_date?: string;
   open_local: string;
   close_local: string;
 }
@@ -45,6 +47,13 @@ export interface VisitRow {
 
 /** 1 for Monday to 7 for Sunday. */
 export const isoWeekday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
+
+/** A date's one-day windows replace its whole weekly schedule. */
+export function windowsOn(hours: HourRow[], branchId: string, date: string): HourRow[] {
+  const own = hours.filter((row) => row.branch_id === branchId);
+  const oneDay = own.filter((row) => row.local_date === date);
+  return oneDay.length > 0 ? oneDay : own.filter((row) => row.weekday === isoWeekday(date));
+}
 
 /** The Monday to Sunday dates of the week that holds `date`. */
 export function weekDates(date: string): string[] {
@@ -98,7 +107,7 @@ export function buildWeek(
 
   return dates.map((date) => {
     const works = (id: string) =>
-      hours.some((row) => row.branch_id === id && row.weekday === isoWeekday(date)) ||
+      windowsOn(hours, id, date).length > 0 ||
       visits.some((visit) => visit.branch_id === id && holds(visit) && onDate(visit, date));
     const branchId = works(preferred)
       ? preferred
@@ -128,11 +137,17 @@ export async function loadCalendarWeek(
   const start = localDateTimeToUtc(dates[0]!, '00:00', branch.timeZone)!;
   const end = localDateTimeToUtc(addLocalDays(dates[6]!, 1), '00:00', branch.timeZone)!;
 
-  const [hoursResult, visitsResult, closuresResult] = await Promise.all([
+  const [hoursResult, oneDayResult, visitsResult, closuresResult] = await Promise.all([
     supabase
       .from('branch_hours')
       .select('branch_id, weekday, open_local, close_local')
       .in('branch_id', ids),
+    supabase
+      .from('branch_date_hours')
+      .select('branch_id, local_date, open_local, close_local')
+      .in('branch_id', ids)
+      .gte('local_date', dates[0]!)
+      .lte('local_date', dates[6]!),
     supabase
       .from('appointments')
       .select('branch_id, status, starts_at, ends_at')
@@ -148,12 +163,13 @@ export async function loadCalendarWeek(
       .lte('local_date', dates[6]!)
   ]);
 
-  const hours = (hoursResult.data ?? []) as HourRow[];
+  const hours = [...(hoursResult.data ?? []), ...(oneDayResult.data ?? [])] as HourRow[];
   const visits = (visitsResult.data ?? []) as VisitRow[];
   const closures = (closuresResult.data ?? []) as Array<{ branch_id: string; local_date: string }>;
 
   const closed = closures.some((row) => row.branch_id === branch.id && row.local_date === date);
-  const failed = hoursResult.error || visitsResult.error || closuresResult.error;
+  const failed =
+    hoursResult.error || oneDayResult.error || visitsResult.error || closuresResult.error;
   let openTimes: Span[] = [];
 
   if (
@@ -162,12 +178,10 @@ export async function loadCalendarWeek(
     minServiceMinutes !== null &&
     date >= localDateInZone(now, branch.timeZone)
   ) {
-    const windows = hours
-      .filter((row) => row.branch_id === branch.id && row.weekday === isoWeekday(date))
-      .map((row) => ({
-        startsAt: localDateTimeToUtc(date, row.open_local, branch.timeZone)!,
-        endsAt: localDateTimeToUtc(date, row.close_local, branch.timeZone)!
-      }));
+    const windows = windowsOn(hours, branch.id, date).map((row) => ({
+      startsAt: localDateTimeToUtc(date, row.open_local, branch.timeZone)!,
+      endsAt: localDateTimeToUtc(date, row.close_local, branch.timeZone)!
+    }));
     // Time already past today is not open any more.
     const booked = visits
       .filter((visit) => visit.branch_id === branch.id)

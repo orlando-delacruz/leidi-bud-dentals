@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { localDateInZone } from '#lib/server/calendar.ts';
+import { isValidIsoDate } from '#lib/server/scheduling.ts';
 
 export interface ConfigurationBranch {
   id: string;
@@ -167,6 +168,86 @@ export async function loadBranchHours(
     openLocal: hours.open_local.slice(0, 5),
     closeLocal: hours.close_local.slice(0, 5)
   }));
+}
+
+export interface OneDayHours {
+  date: string;
+  windows: Array<{ openLocal: string; closeLocal: string }>;
+}
+
+/** Upcoming one-day schedules of a branch, soonest first. */
+export async function loadOneDayHours(
+  supabase: SupabaseClient,
+  branchId: string,
+  today: string
+): Promise<OneDayHours[]> {
+  const { data, error } = await supabase
+    .from('branch_date_hours')
+    .select('local_date, open_local, close_local')
+    .eq('branch_id', branchId)
+    .gte('local_date', today)
+    .order('local_date')
+    .order('open_local');
+
+  if (error) return [];
+
+  const days = new Map<string, OneDayHours>();
+
+  for (const row of (data ?? []) as Array<{
+    local_date: string;
+    open_local: string;
+    close_local: string;
+  }>) {
+    const day = days.get(row.local_date) ?? { date: row.local_date, windows: [] };
+    day.windows.push({
+      openLocal: row.open_local.slice(0, 5),
+      closeLocal: row.close_local.slice(0, 5)
+    });
+    days.set(row.local_date, day);
+  }
+
+  return [...days.values()];
+}
+
+/** Replaces one date's hours; no windows restores the weekly hours. */
+export async function saveOneDayHours(
+  supabase: SupabaseClient,
+  input: {
+    operationKey: string;
+    branchId: string;
+    date: string;
+    windows: Array<{ openLocal: string; closeLocal: string }>;
+  }
+): Promise<ConfigurationResult> {
+  if (
+    !isValidIsoDate(input.date) ||
+    input.windows.some(
+      (window) =>
+        !TIME.test(window.openLocal) ||
+        !TIME.test(window.closeLocal) ||
+        window.openLocal >= window.closeLocal
+    )
+  ) {
+    return { ok: false, code: 'invalid', fields: { oneDay: 'invalid' } };
+  }
+
+  const { error } = await supabase.rpc('save_date_hours', {
+    p_operation_key: input.operationKey,
+    p_branch_id: input.branchId,
+    p_local_date: input.date,
+    p_hours: input.windows.map((window) => ({
+      open_local: window.openLocal,
+      close_local: window.closeLocal
+    }))
+  });
+
+  if (!error) return { ok: true };
+
+  if (error.code === VISIT_CONFLICT) return visitConflict(error.details);
+  if (error.code === '23P01') return { ok: false, code: 'overlap', fields: { oneDay: 'overlap' } };
+  if (error.code === '23514') return { ok: false, code: 'invalid', fields: { oneDay: 'past' } };
+
+  return mapWriteError(error);
 }
 
 export async function saveBranchDetails(

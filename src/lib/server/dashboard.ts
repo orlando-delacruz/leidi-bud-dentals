@@ -3,8 +3,8 @@ import { addLocalDays, localDateInZone, localDateTimeToUtc } from './calendar.ts
 import {
   buildWeek,
   freeSpans,
-  isoWeekday,
   weekDates,
+  windowsOn,
   type HourRow,
   type Span,
   type WeekBranch,
@@ -78,8 +78,7 @@ export function buildDashboard(
 
   const openTimes: Span[] = [];
   const todayBranches = branches.flatMap((branch): TodayBranch[] => {
-    const windows = hours
-      .filter((row) => row.branch_id === branch.id && row.weekday === isoWeekday(today))
+    const windows = windowsOn(hours, branch.id, today)
       .map((row) => ({
         startsAt: localDateTimeToUtc(today, row.open_local, branch.timeZone)!,
         endsAt: localDateTimeToUtc(today, row.close_local, branch.timeZone)!
@@ -218,22 +217,36 @@ export async function loadDashboard(
       .lt('starts_at', midnight(to))
       .order('starts_at');
 
-  const [past, coming, hoursResult, closuresResult, offeringsResult] = await Promise.all([
-    window(-30, 0),
-    window(0, 62),
-    supabase
-      .from('branch_hours')
-      .select('branch_id, weekday, open_local, close_local')
-      .in('branch_id', ids),
-    supabase
-      .from('closures')
-      .select('branch_id, local_date')
-      .in('branch_id', ids)
-      .gte('local_date', addLocalDays(today, -30)),
-    supabase.from('branch_services').select('branch_id, duration_minutes').in('branch_id', ids)
-  ]);
+  const [past, coming, hoursResult, oneDayResult, closuresResult, offeringsResult] =
+    await Promise.all([
+      window(-30, 0),
+      window(0, 62),
+      supabase
+        .from('branch_hours')
+        .select('branch_id, weekday, open_local, close_local')
+        .in('branch_id', ids),
+      supabase
+        .from('branch_date_hours')
+        .select('branch_id, local_date, open_local, close_local')
+        .in('branch_id', ids)
+        .gte('local_date', addLocalDays(today, -30)),
+      supabase
+        .from('closures')
+        .select('branch_id, local_date')
+        .in('branch_id', ids)
+        .gte('local_date', addLocalDays(today, -30)),
+      supabase.from('branch_services').select('branch_id, duration_minutes').in('branch_id', ids)
+    ]);
 
-  if (past.error || coming.error || hoursResult.error || closuresResult.error) return null;
+  if (
+    past.error ||
+    coming.error ||
+    hoursResult.error ||
+    oneDayResult.error ||
+    closuresResult.error
+  ) {
+    return null;
+  }
 
   const visits: DashboardVisit[] = [...(past.data ?? []), ...(coming.data ?? [])].map((row) => {
     const service = (Array.isArray(row.services) ? row.services[0] : row.services) as
@@ -260,7 +273,7 @@ export async function loadDashboard(
   return buildDashboard(
     branches,
     visits,
-    (hoursResult.data ?? []) as HourRow[],
+    [...(hoursResult.data ?? []), ...(oneDayResult.data ?? [])] as HourRow[],
     (closuresResult.data ?? []) as Closure[],
     now,
     minMinutes

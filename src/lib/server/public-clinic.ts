@@ -9,6 +9,8 @@ export interface PublicBranch {
   addressTl: string;
   mapCode: string;
   hours: OpenHours[];
+  /** Dates with one-day hours, which may open a normally closed day. */
+  oneDayDates: string[];
 }
 
 export interface PublicOffering {
@@ -65,6 +67,7 @@ interface BranchRow {
   address_tl: string | null;
   map_code: string | null;
   branch_hours: Array<{ weekday: number; open_local: string; close_local: string }> | null;
+  branch_date_hours: Array<{ local_date: string }> | null;
 }
 
 interface ServiceRow {
@@ -96,7 +99,7 @@ export async function loadPublicClinic(supabase: SupabaseClient): Promise<Public
     supabase
       .from('branches')
       .select(
-        'id, name, time_zone, address_en, address_tl, map_code, branch_hours(weekday, open_local, close_local)'
+        'id, name, time_zone, address_en, address_tl, map_code, branch_hours(weekday, open_local, close_local), branch_date_hours(local_date)'
       )
       .eq('active', true)
       .order('sort_order')
@@ -117,6 +120,7 @@ export async function loadPublicClinic(supabase: SupabaseClient): Promise<Public
     addressEn: branch.address_en ?? '',
     addressTl: branch.address_tl ?? branch.address_en ?? '',
     mapCode: branch.map_code ?? '',
+    oneDayDates: (branch.branch_date_hours ?? []).map((entry) => entry.local_date),
     hours: (branch.branch_hours ?? []).map((entry) => ({
       weekday: entry.weekday,
       open: entry.open_local,

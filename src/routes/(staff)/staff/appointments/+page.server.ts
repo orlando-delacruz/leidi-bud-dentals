@@ -76,11 +76,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
   if (!selectedBranch && branches.length > 0) {
     // With no branch chosen, open the one that sees patients on that day.
-    const hours = await locals.supabase
-      .from('branch_hours')
-      .select('branch_id')
-      .eq('weekday', isoWeekday(date));
-    const open = new Set((hours.data ?? []).map((row) => row.branch_id));
+    const [weekly, oneDay] = await Promise.all([
+      locals.supabase.from('branch_hours').select('branch_id').eq('weekday', isoWeekday(date)),
+      locals.supabase.from('branch_date_hours').select('branch_id').eq('local_date', date)
+    ]);
+    const open = new Set(
+      [...(weekly.data ?? []), ...(oneDay.data ?? [])].map((row) => row.branch_id)
+    );
     selectedBranch = branches.find((branch) => open.has(branch.id)) ?? branches[0]!;
   }
 

@@ -521,3 +521,7 @@ form > .submit {
     grid-column: 2;
   }
 }
+
+.oneDay {
+  margin-block-start: var(--space-6);
+}

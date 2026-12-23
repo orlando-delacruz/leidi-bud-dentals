@@ -95,7 +95,8 @@
     branch
       ? bookingDays(
           todayIn(timeZone),
-          branch.hours.map((entry) => entry.weekday)
+          branch.hours.map((entry) => entry.weekday),
+          branch.oneDayDates
         )
       : []
   );
@@ -291,7 +292,7 @@
 
   const slotStatus = $derived.by(() => {
     if (!branch) return c.chooseBranchFirst;
-    if (!branch.hours.length) return c.noHours;
+    if (!branch.hours.length && !branch.oneDayDates.length) return c.noHours;
     if (!selectedDate) return '';
     if (!service) return c.chooseTreatmentFirst;
     if (loadingSlots) return $t.booking.loading;
@@ -491,7 +492,7 @@
               <span class={styles.wide}>{c.when}</span><span class={styles.narrow}>{c.whenQ}</span>
             </h2>
             <ScheduleChoice
-              days={branch?.hours.length ? days : []}
+              days={branch?.hours.length || branch?.oneDayDates.length ? days : []}
               date={selectedDate}
               slots={loadingSlots ? [] : slots}
               time={selectedTime}

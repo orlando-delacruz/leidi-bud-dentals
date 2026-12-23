@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import type { PageProps } from './$types';
   import BranchSettings from '#lib/features/staff/BranchSettings.svelte';
+  import OneDayHours from '#lib/features/staff/OneDayHours.svelte';
   import ServiceSettings from '#lib/features/staff/ServiceSettings.svelte';
   import type { ConflictingVisit } from '#lib/server/configuration.ts';
   import { formatDate, formatTime } from '#lib/features/calendar/format.ts';
@@ -27,11 +28,13 @@
         ? 'Branch details saved.'
         : formAction === 'timing'
           ? 'Hours and timing saved.'
-          : formAction === 'service'
-            ? 'Service saved.'
-            : formAction === 'offering'
-              ? 'Branch service saved.'
-              : null
+          : formAction === 'oneDay'
+            ? 'One-day hours saved.'
+            : formAction === 'service'
+              ? 'Service saved.'
+              : formAction === 'offering'
+                ? 'Branch service saved.'
+                : null
   );
   const conflicts = $derived(
     form && 'conflicts' in form ? (form.conflicts as ConflictingVisit[]) : []
@@ -129,6 +132,7 @@
 
       {#key selectedBranch.id}
         <BranchSettings branch={selectedBranch} savedHours={data.hours} {fields} />
+        <OneDayHours branch={selectedBranch} days={data.oneDayHours} today={data.today} {fields} />
       {/key}
     {:else}
       <p class={styles.muted}>Create a branch before configuring the clinic.</p>
