@@ -1,6 +1,13 @@
 # Remaining tasks
 
-As of 2026-12-24, on branch `develop`, pushed to [GitHub](https://github.com/orlando-delacruz/leidi-bud-dentals).
+As of 2026-12-24, on branch `develop`, pushed to [GitHub](https://github.com/orlando-delacruz/leidi-bud-dentals). The [live demo](https://leidi-bud-clinic.vercel.app) is public and deploys from `develop`.
+
+## Done recently
+
+- [x] Hosted setup: online database and Vercel deployment
+- [x] Open days and hours loaded on the live site: San Juan Monday, Wednesday, Friday and Sunday; Rosario Tuesday and Thursday; 9 a.m. to 5 p.m., a start every 15 minutes. The booking page's times for 24 to 30 December matched.
+- [x] FAQ trimmed to five questions
+- [x] Claude connected to GitHub: a cloud session pushed a change that reached the live site
 
 ## 1. Finish the admin panel redesign
 
@@ -33,7 +40,8 @@ Medium:
 ## 3. Clinic confirmations before going public
 
 - [ ] Written consent for the patient photos, including a parent's consent for the child
-- [ ] The rest of the [clinic checklist](../../workflow/landing/clinic-checklist.md): contacts, open days, prices, treatment lengths, reviews, privacy and terms
+- [ ] The rest of the [clinic checklist](../../workflow/landing/clinic-checklist.md): contacts, prices, treatment lengths, reviews, privacy and terms
+- [ ] Holiday closures: the weekly hours offer times on holidays such as 25 December and 1 January until a closure is added
 - [ ] [Tagalog wording review](../../workflow/landing/tagalog-review.md), plus the newer landing page text
 - [ ] Decide whether staff can edit prices (view-only for now)
 
@@ -45,11 +53,13 @@ Listed in [phase 00](../implementation/phase00-setup.md) and the [launch guide](
 - [ ] Phone, keyboard and screen-reader checks, and clinic approval in both languages (T035)
 - [ ] Real SMS and email sending (T036)
 - [ ] Live approval and recovery steps (T037)
-- [ ] Hosted setup: deploy. The GitHub repository is public for now; consider making it private.
-- [ ] Connect Claude to GitHub and try a session from the phone ([guide](../cloud-coding.md))
+- [ ] The live site and the GitHub repository are public before the confirmations above. Decide whether to protect the site and make the repository private.
+- [ ] Try a Claude session from the phone ([guide](../cloud-coding.md))
 
 ## 5. Small follow-ups
 
+- [ ] Turn off "Allow new users to sign up" in the Supabase Authentication settings (not confirmed done)
+- [ ] Update the [cloud coding guide](../cloud-coding.md), which still says there is no hosted preview
 - [ ] Try the new pages and the gallery on a real Android phone, iPhone and touchpad
 - [ ] One calendar live-update test failed once, then passed 12 of 12 reruns. Watch for it.
 - [ ] Remove old practice data from the local database ("Demo" and "Staff Cleaning" services, two inactive "Staff Test" branches)
