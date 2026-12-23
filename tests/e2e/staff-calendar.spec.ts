@@ -108,7 +108,10 @@ test.describe('staff calendar journey', () => {
 
     await page.getByTestId('team-email').fill(createdEmail);
     await page.getByTestId('team-temp-password').fill(temporaryPassword);
-    await page.getByTestId('team-branches').selectOption([fixture.clinicA.branchId]);
+    await page
+      .getByTestId('team-branches')
+      .locator(`input[value="${fixture.clinicA.branchId}"]`)
+      .check();
     await page.getByTestId('team-create-submit').click();
 
     await expect(page.getByTestId('team-created-status')).toBeVisible({ timeout: 15_000 });
@@ -317,5 +320,44 @@ test.describe('staff calendar journey', () => {
     // Its "New visit" link opens the booking panel on the calendar.
     await page.getByRole('link', { name: 'New visit' }).click();
     await expect(page.getByRole('dialog', { name: 'New visit' })).toBeVisible();
+  });
+
+  test('the owner turns online booking off for one service at one branch', async ({ page }) => {
+    test.setTimeout(45_000);
+    await signIn(page, ownerEmail, password);
+    await gotoHydrated(page, '/staff/settings?tab=services');
+
+    await page.getByRole('searchbox').fill('Staff Cleaning A');
+    // By record id: other test data can share the same names.
+    const online = page.locator(
+      `form:has(input[value="${fixture.clinicA.serviceId}"]):has(input[value="${fixture.clinicA.branchId}"]) input[role="switch"]`
+    );
+    await expect(online).toBeChecked();
+    await online.click();
+    await expect(page.getByTestId('settings-saved')).toContainText('Branch service saved.');
+    await expect(online).not.toBeChecked();
+    await expect(page).toHaveURL(/tab=services/);
+
+    const saved = await admin
+      .from('branch_services')
+      .select('online_booking_enabled')
+      .eq('branch_id', fixture.clinicA.branchId)
+      .eq('service_id', fixture.clinicA.serviceId)
+      .single();
+    expect(saved.data?.online_booking_enabled).toBe(false);
+
+    // Put it back, and wait for the save so cleanup does not run under it.
+    await online.click();
+    await expect
+      .poll(async () => {
+        const row = await admin
+          .from('audit_events')
+          .select('id', { count: 'exact', head: true })
+          .eq('branch_id', fixture.clinicA.branchId)
+          .eq('operation', 'offering.saved');
+        return row.count;
+      })
+      .toBeGreaterThanOrEqual(2);
+    await expect(online).toBeChecked();
   });
 });

@@ -16,6 +16,7 @@ import { createStaffAdminClient } from '#lib/server/staff.ts';
 const emptyConfiguration = {
   branches: [],
   services: [],
+  groups: [],
   offerings: [],
   hours: [],
   selectedBranchId: null,

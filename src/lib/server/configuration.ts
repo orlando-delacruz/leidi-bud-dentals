@@ -15,6 +15,9 @@ export interface ConfigurationService {
   nameTl: string;
   durationMinutes: number;
   active: boolean;
+  groupId: string | null;
+  priceMin: number | null;
+  priceMax: number | null;
 }
 
 export interface ConfigurationOffering {
@@ -34,6 +37,7 @@ export interface ConfigurationHours {
 export interface ConfigurationData {
   branches: ConfigurationBranch[];
   services: ConfigurationService[];
+  groups: Array<{ id: string; name: string }>;
   offerings: ConfigurationOffering[];
 }
 
@@ -56,21 +60,23 @@ const TIME = /^\d{2}:\d{2}(:\d{2})?$/;
 export async function loadConfiguration(
   supabase: SupabaseClient
 ): Promise<ConfigurationData | null> {
-  const [branchesResult, servicesResult, offeringsResult] = await Promise.all([
+  const [branchesResult, servicesResult, offeringsResult, groupsResult] = await Promise.all([
     supabase
       .from('branches')
       .select('id, name, time_zone, active, start_spacing_minutes, cleanup_minutes')
       .order('name'),
     supabase
       .from('services')
-      .select('id, name_en, name_tl, duration_minutes, active')
+      .select('id, name_en, name_tl, duration_minutes, active, group_id, price_min, price_max')
+      .order('sort_order')
       .order('name_en'),
     supabase
       .from('branch_services')
-      .select('branch_id, service_id, duration_minutes, online_booking_enabled')
+      .select('branch_id, service_id, duration_minutes, online_booking_enabled'),
+    supabase.from('service_groups').select('id, name_en').order('sort_order')
   ]);
 
-  if (branchesResult.error || servicesResult.error || offeringsResult.error) {
+  if (branchesResult.error || servicesResult.error || offeringsResult.error || groupsResult.error) {
     return null;
   }
 
@@ -99,13 +105,23 @@ export async function loadConfiguration(
         name_tl: string;
         duration_minutes: number;
         active: boolean;
+        group_id: string | null;
+        price_min: number | null;
+        price_max: number | null;
       }>
     ).map((service) => ({
       id: service.id,
       nameEn: service.name_en,
       nameTl: service.name_tl,
       durationMinutes: service.duration_minutes,
-      active: service.active
+      active: service.active,
+      groupId: service.group_id,
+      priceMin: service.price_min,
+      priceMax: service.price_max
+    })),
+    groups: ((groupsResult.data ?? []) as Array<{ id: string; name_en: string }>).map((group) => ({
+      id: group.id,
+      name: group.name_en
     })),
     offerings: (
       (offeringsResult.data ?? []) as Array<{

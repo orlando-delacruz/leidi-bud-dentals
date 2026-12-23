@@ -48,7 +48,7 @@
   <header class={styles.pageHeader}>
     <div>
       <h1>Team</h1>
-      <p>Create staff accounts and assign them to branches.</p>
+      <p>Staff accounts and the branches they can open.</p>
     </div>
   </header>
 
@@ -56,121 +56,141 @@
     <div class={styles.summary} role="alert">
       Account setup is unavailable. Check the server environment.
     </div>
-  {/if}
+  {:else}
+    <div class={styles.split}>
+      <div class={styles.stack}>
+        <section class={styles.card} aria-labelledby="team-list-title">
+          <header class={styles.cardHead}>
+            <h2 id="team-list-title">Staff accounts</h2>
+            <span class={styles.muted}>{data.members.length} accounts</span>
+          </header>
 
-  <div class={styles.teamGrid}>
-    <section class={styles.card}>
-      <h2>New staff account</h2>
-      <p class={styles.intro}>
-        The staff member must replace the temporary password before opening clinic records.
-      </p>
+          {#if data.members.length === 0}
+            <p class={styles.muted}>No staff accounts yet.</p>
+          {:else}
+            <div class={styles.memberHead} aria-hidden="true">
+              <span>Account</span><span>Role</span><span>Branches</span><span>Status</span>
+            </div>
+            <ul class={styles.members} role="list">
+              {#each data.members as member (member.userId)}
+                <li>
+                  <span class={styles.avatar} aria-hidden="true">
+                    {(member.email ?? '?').slice(0, 1)}
+                  </span>
+                  <span class={styles.email}>{member.email ?? member.userId}</span>
+                  <span class={styles.role}>{member.role}</span>
+                  <span>
+                    {member.role === 'owner'
+                      ? 'All branches'
+                      : member.branchNames.length > 0
+                        ? member.branchNames.join(', ')
+                        : 'No branch assignments'}
+                  </span>
+                  <span
+                    class="{styles.badge} {!member.active
+                      ? ''
+                      : member.passwordChangeRequired
+                        ? styles.waiting
+                        : styles.active}"
+                  >
+                    {!member.active
+                      ? 'Inactive'
+                      : member.passwordChangeRequired
+                        ? 'New password needed'
+                        : 'Active'}
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </section>
 
-      {#if success}
-        <div class={styles.success} data-testid="team-created-status" role="status">
-          Staff account created for {createdEmail}. They must set a new password at first sign-in.
-        </div>
-      {/if}
+        <section class={styles.card} aria-labelledby="roles-title">
+          <h2 id="roles-title">What each role can do</h2>
+          <table class={styles.roles}>
+            <thead>
+              <tr><th scope="col">Task</th><th scope="col">Owner</th><th scope="col">Staff</th></tr>
+            </thead>
+            <tbody>
+              {#each [['Manage visits', true], ['Close a date', true], ['Reopen a date', false], ['Add staff accounts', false], ['Change hours and services', false]] as [task, staff] (task)}
+                <tr><th scope="row">{task}</th><td>Yes</td><td>{staff ? 'Yes' : 'No'}</td></tr>
+              {/each}
+            </tbody>
+          </table>
+          <p class={styles.muted}>Staff see only the branches they are assigned to.</p>
+        </section>
+      </div>
 
-      {#if errorMessage}
-        <div class={styles.summary} role="alert">{errorMessage}</div>
-      {/if}
+      <section class={styles.card} aria-labelledby="team-add-title">
+        <h2 id="team-add-title">Add staff</h2>
+        <p class={styles.muted}>They set their own password the first time they sign in.</p>
 
-      <form method="POST" action="?/create" use:enhance class={styles.form}>
-        <Field
-          id="team-email"
-          name="email"
-          type="email"
-          label="Email"
-          required
-          autocomplete="off"
-          bind:value={email}
-          error={issues.email === 'exists'
-            ? 'An account already uses this email.'
-            : issues.email === 'invalid'
-              ? 'Enter a valid email address.'
-              : undefined}
-          data-testid="team-email"
-        />
+        {#if success && createdEmail}
+          <div class={styles.success} role="status" data-testid="team-created-status">
+            Staff account created for {createdEmail}. They must set a new password at first sign-in.
+          </div>
+        {/if}
 
-        <Field
-          id="team-temp-password"
-          name="password"
-          type="password"
-          label="Temporary password"
-          required
-          autocomplete="new-password"
-          hint="At least 8 characters."
-          error={issues.password === 'short' ? 'Use at least 8 characters.' : undefined}
-          data-testid="team-temp-password"
-        />
+        {#if errorMessage}
+          <div class={styles.summary} role="alert">{errorMessage}</div>
+        {/if}
 
-        <div class={styles.field}>
-          <label class={styles.label} for="team-branches">
-            Branches
-            <span class={styles.required} aria-hidden="true">*</span>
-            <span class="sr-only"> (required)</span>
-          </label>
-          <select
-            id="team-branches"
-            name="branches"
-            data-testid="team-branches"
-            multiple
+        <form method="POST" action="?/create" use:enhance class={styles.form}>
+          <Field
+            id="team-email"
+            name="email"
+            type="email"
+            label="Email"
             required
-            onchange={(event) => {
-              selectedBranches = Array.from(
-                event.currentTarget.selectedOptions,
-                (option) => option.value
-              );
-            }}
-            class={styles.select}
-            aria-invalid={issues.branches ? 'true' : undefined}
+            autocomplete="off"
+            bind:value={email}
+            error={issues.email === 'exists'
+              ? 'An account already uses this email.'
+              : issues.email === 'invalid'
+                ? 'Enter a valid email address.'
+                : undefined}
+            data-testid="team-email"
+          />
+
+          <Field
+            id="team-temp-password"
+            name="password"
+            type="password"
+            label="Temporary password"
+            required
+            autocomplete="new-password"
+            hint="At least 8 characters."
+            error={issues.password === 'short' ? 'Use at least 8 characters.' : undefined}
+            data-testid="team-temp-password"
+          />
+
+          <fieldset
+            class={styles.checks}
+            data-testid="team-branches"
             aria-describedby={issues.branches ? 'team-branches-error' : undefined}
           >
+            <legend>Branches</legend>
             {#each data.branches as branch (branch.id)}
-              <option value={branch.id} selected={selectedBranches.includes(branch.id)}>
+              <label class={styles.check}>
+                <input
+                  type="checkbox"
+                  name="branches"
+                  value={branch.id}
+                  bind:group={selectedBranches}
+                />
                 {branch.name}{branch.active ? '' : ' (inactive)'}
-              </option>
+              </label>
             {/each}
-          </select>
+          </fieldset>
           {#if issues.branches}
             <p class={styles.error} id="team-branches-error">Choose at least one branch.</p>
           {/if}
-        </div>
 
-        <button type="submit" class={styles.submit} data-testid="team-create-submit">
-          Create staff account
-        </button>
-      </form>
-    </section>
-
-    <section aria-labelledby="team-list-title">
-      <h2 id="team-list-title">Staff accounts</h2>
-
-      {#if data.members.length === 0}
-        <p class={styles.empty}>No staff accounts yet.</p>
-      {:else}
-        <ul class={styles.members} role="list">
-          {#each data.members as member (member.userId)}
-            <li class={styles.member}>
-              <div class={styles.memberHeader}>
-                <span class={styles.memberEmail}>{member.email ?? member.userId}</span>
-                <span class={styles.badge}>{member.role}</span>
-              </div>
-              <p class={styles.muted}>
-                {member.active ? 'Active' : 'Inactive'}
-                {#if member.passwordChangeRequired}
-                  · Temporary password pending
-                {/if}
-              </p>
-              <p class={styles.muted}>
-                {member.branchNames.length > 0
-                  ? member.branchNames.join(', ')
-                  : 'No branch assignments'}
-              </p>
-            </li>
-          {/each}
-        </ul>
-      {/if}
-    </section>
-  </div>
+          <button type="submit" class={styles.submit} data-testid="team-create-submit">
+            Add staff
+          </button>
+        </form>
+      </section>
+    </div>
+  {/if}
 </div>
