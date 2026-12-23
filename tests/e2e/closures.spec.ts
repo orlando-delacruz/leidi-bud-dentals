@@ -135,7 +135,6 @@ test.describe('closure and delivery journey', () => {
     await page.getByTestId(`closure-recipient-${fixture.sendAppointments.unselected.id}`).uncheck();
 
     await page.getByTestId('closures-channel-sms').check();
-    await page.getByTestId('closures-preview').click();
     await expect(page.getByTestId('closures-preview-text')).toBeVisible();
     await page.getByTestId('closures-send').click();
 

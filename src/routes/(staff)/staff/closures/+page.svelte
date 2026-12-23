@@ -2,6 +2,8 @@
   import { untrack } from 'svelte';
   import { enhance } from '$app/forms';
   import type { PageProps } from './$types';
+  import ClosureMonth from '#lib/features/closures/ClosureMonth.svelte';
+  import { formatDate, formatTime } from '#lib/features/calendar/format.ts';
   import DeliveryResults from '#lib/features/closures/DeliveryResults.svelte';
   import styles from '#lib/features/closures/Closure.module.css';
 
@@ -12,7 +14,6 @@
   let selectedIds = $state<string[]>(untrack(() => data.visits.map((visit) => visit.id)));
   let channel = $state<'sms' | 'email'>('sms');
   let locale = $state<'en' | 'tl'>('en');
-  let previewVisible = $state(false);
   let lastBranchId = untrack(() => data.selectedBranch?.id ?? '');
   let lastDate = untrack(() => data.date);
   let lastVisitsKey = untrack(() => visitKey(data.visits));
@@ -37,7 +38,6 @@
 
     lastVisitsKey = key;
     selectedIds = data.visits.map((visit) => visit.id);
-    previewVisible = false;
   });
 
   const selectedVisits = $derived(data.visits.filter((visit) => selectedIds.includes(visit.id)));
@@ -94,17 +94,16 @@
     selectedIds = checked
       ? [...selectedIds.filter((selected) => selected !== id), id]
       : selectedIds.filter((selected) => selected !== id);
-
-    previewVisible = false;
   }
 
-  function formatTime(instant: string): string {
-    return new Intl.DateTimeFormat('en-PH', {
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: data.selectedBranch?.timeZone ?? 'Asia/Manila'
-    }).format(new Date(instant));
-  }
+  const timeZone = $derived(data.selectedBranch?.timeZone ?? 'Asia/Manila');
+  // "Close this date" acts on the branch and date in the fields above.
+  const targetName = $derived(
+    data.branches.find((branch) => branch.id === filterBranch)?.name ?? ''
+  );
+  const loaded = $derived(filterBranch === data.selectedBranch?.id && filterDate === data.date);
+  const longDate = (date: string) =>
+    date ? formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' }) : '';
 
   function statusClass(status: string): string {
     if (status === 'pending') return styles.pending;
@@ -125,7 +124,7 @@
   <header class={styles.pageHeader}>
     <div>
       <h1>Closures</h1>
-      <p>Close a branch date and review the visits that need follow-up.</p>
+      <p>Close a date and follow up with patients.</p>
     </div>
   </header>
 
@@ -183,220 +182,232 @@
     {/if}
 
     {#if data.selectedBranch}
-      <section class={styles.statusCard} aria-labelledby="closure-day-title">
-        <div>
-          <h2 id="closure-day-title">{data.selectedBranch.name}</h2>
-          <p class={styles.muted}>{data.date}</p>
-        </div>
+      <div class={styles.layout}>
+        <div class={styles.column}>
+          <ClosureMonth
+            branchId={data.selectedBranch.id}
+            date={data.date}
+            today={data.today}
+            openWeekdays={data.openWeekdays}
+            closedDates={data.closedDates}
+          />
 
-        <div class={styles.statusActions}>
-          {#if data.closureId}
-            <span class={`${styles.badge} ${styles.closed}`}>Closed</span>
-
-            {#if data.isOwner}
-              <form method="POST" action="?/reopen" use:enhance>
-                <input type="hidden" name="operationKey" value={data.reopenKey} />
-                <input type="hidden" name="closureId" value={data.closureId} />
-                <input type="hidden" name="branchId" value={filterBranch} />
-                <input type="hidden" name="date" value={filterDate} />
-                <button type="submit" class={styles.dangerButton} data-testid="closures-reopen">
-                  Reopen date
-                </button>
-              </form>
-            {:else}
-              <span class={styles.muted}>Only the owner can reopen this date.</span>
-            {/if}
-          {:else}
-            <span class={`${styles.badge} ${styles.open}`}>Open</span>
-
-            <form method="POST" action="?/save" use:enhance>
-              <input type="hidden" name="operationKey" value={data.saveKey} />
-              <input type="hidden" name="branchId" value={filterBranch} />
-              <input type="hidden" name="date" value={filterDate} />
-              <button type="submit" class={styles.submit} data-testid="closures-save">
-                Close this date
-              </button>
-            </form>
-          {/if}
-        </div>
-      </section>
-
-      <section class={styles.visitsCard} aria-labelledby="closure-visits-title">
-        <header class={styles.sectionHeader}>
-          <h2 id="closure-visits-title">
-            {data.closureId ? 'Affected visits' : 'Visits on this day'}
-          </h2>
-          <span class={styles.count} data-testid="closures-affected-count">
-            {data.visits.length} affected visits
-          </span>
-        </header>
-
-        {#if data.visits.length === 0}
-          <p class={styles.empty}>No pending or confirmed visits are affected.</p>
-        {:else}
-          <div class={styles.visits} data-testid="closures-affected-list">
-            {#each data.visits as visit (visit.id)}
-              <article class={styles.visit}>
-                <label class={styles.check}>
-                  <input
-                    type="checkbox"
-                    name="appointmentId"
-                    value={visit.id}
-                    form="closure-send-form"
-                    data-testid={`closure-recipient-${visit.id}`}
-                    checked={selectedIds.includes(visit.id)}
-                    onchange={(event) => toggleVisit(visit.id, event.currentTarget.checked)}
-                  />
-                  <span class="sr-only">Include {visit.patientName}</span>
-                </label>
-
-                <span class={styles.time}>{formatTime(visit.startsAt)}</span>
-
-                <div class={styles.visitDetails}>
-                  <div class={styles.visitTitle}>
-                    <strong>{visit.patientName}</strong>
-                    <span class={`${styles.status} ${statusClass(visit.status)}`}>
-                      {visit.status}
-                    </span>
-                  </div>
-                  <p>{visit.serviceNameEn}</p>
-                  <p class={styles.muted}>{visit.source} · {contactLine(visit)}</p>
-                  {#if visit.messengerRecordedAt}
-                    <p class={styles.messenger} data-testid={`messenger-recorded-${visit.id}`}>
-                      Messenger follow-up recorded
-                    </p>
-                  {:else if data.closureId}
-                    <form method="POST" action="?/recordMessenger" use:enhance>
-                      <input
-                        type="hidden"
-                        name="operationKey"
-                        value={data.messengerKeys[visit.id] ?? ''}
-                      />
-                      <input type="hidden" name="closureId" value={data.closureId} />
-                      <input type="hidden" name="appointmentId" value={visit.id} />
-                      <input type="hidden" name="branchId" value={filterBranch} />
-                      <input type="hidden" name="date" value={filterDate} />
-                      <button
-                        type="submit"
-                        class={styles.messengerButton}
-                        data-testid={`messenger-record-${visit.id}`}
-                      >
-                        Record Messenger follow-up
-                      </button>
-                    </form>
-                  {/if}
-                </div>
-              </article>
-            {/each}
-          </div>
-        {/if}
-      </section>
-
-      {#if data.visits.length > 0}
-        <section class={styles.reviewCard} aria-labelledby="closure-preview-title">
-          <h2 id="closure-preview-title">Recipient review</h2>
-          <p class={styles.muted}>
-            {selectedVisits.length} of {data.visits.length} visits selected.
-          </p>
-
-          <div class={styles.reviewGrid}>
-            <fieldset class={styles.choiceGroup}>
-              <legend class={styles.label}>Channel</legend>
-              <label class={styles.choice}>
-                <input
-                  type="radio"
-                  name="channel"
-                  value="sms"
-                  form="closure-send-form"
-                  data-testid="closures-channel-sms"
-                  bind:group={channel}
-                />
-                SMS
-              </label>
-              <label class={styles.choice}>
-                <input
-                  type="radio"
-                  name="channel"
-                  value="email"
-                  form="closure-send-form"
-                  data-testid="closures-channel-email"
-                  bind:group={channel}
-                />
-                Email
-              </label>
-            </fieldset>
-
-            <fieldset class={styles.choiceGroup}>
-              <legend class={styles.label}>Language</legend>
-              <label class={styles.choice}>
-                <input
-                  type="radio"
-                  name="locale"
-                  value="en"
-                  form="closure-send-form"
-                  data-testid="closures-locale-en"
-                  bind:group={locale}
-                />
-                English
-              </label>
-              <label class={styles.choice}>
-                <input
-                  type="radio"
-                  name="locale"
-                  value="tl"
-                  form="closure-send-form"
-                  data-testid="closures-locale-tl"
-                  bind:group={locale}
-                />
-                Tagalog
-              </label>
-            </fieldset>
-          </div>
-
-          <button
-            type="button"
-            class={styles.smallButton}
-            data-testid="closures-preview"
-            disabled={selectedVisits.length === 0}
-            onclick={() => (previewVisible = true)}
+          <section
+            class="{styles.statusCard} {data.closureId && loaded ? styles.isClosed : ''}"
+            aria-labelledby="closure-day-title"
           >
-            Preview message
-          </button>
-
-          {#if previewVisible}
-            <div class={styles.preview} data-testid="closures-preview-text">
-              <p>{previewText}</p>
-              <p class={styles.previewMeta}>
-                {channel.toUpperCase()} · {selectedVisits.length} selected
-              </p>
+            <div>
+              <h2 id="closure-day-title">{targetName}</h2>
+              <p class={styles.muted}>{longDate(filterDate)}</p>
+              {#if !loaded}
+                <p class={styles.muted}>Press Open day to see its visits first.</p>
+              {:else if data.closureId}
+                <p>New bookings are blocked for this date.</p>
+              {/if}
             </div>
+
+            <div class={styles.statusActions}>
+              {#if data.closureId}
+                <span class={`${styles.badge} ${styles.closed}`}>Closed</span>
+
+                {#if data.isOwner}
+                  <form method="POST" action="?/reopen" use:enhance>
+                    <input type="hidden" name="operationKey" value={data.reopenKey} />
+                    <input type="hidden" name="closureId" value={data.closureId} />
+                    <input type="hidden" name="branchId" value={filterBranch} />
+                    <input type="hidden" name="date" value={filterDate} />
+                    <button type="submit" class={styles.dangerButton} data-testid="closures-reopen">
+                      Reopen date
+                    </button>
+                  </form>
+                {:else}
+                  <span class={styles.muted}>Only the owner can reopen this date.</span>
+                {/if}
+              {:else}
+                <span class={`${styles.badge} ${styles.open}`}>Open</span>
+
+                <form method="POST" action="?/save" use:enhance>
+                  <input type="hidden" name="operationKey" value={data.saveKey} />
+                  <input type="hidden" name="branchId" value={filterBranch} />
+                  <input type="hidden" name="date" value={filterDate} />
+                  <button type="submit" class={styles.submit} data-testid="closures-save">
+                    Close this date
+                  </button>
+                </form>
+              {/if}
+            </div>
+          </section>
+        </div>
+
+        <div class={styles.column}>
+          <section class={styles.visitsCard} aria-labelledby="closure-visits-title">
+            <header class={styles.sectionHeader}>
+              <h2 id="closure-visits-title">
+                {data.closureId ? 'Affected visits' : 'Visits on this day'}
+              </h2>
+              <span class={styles.count} data-testid="closures-affected-count">
+                {data.visits.length} affected visits
+              </span>
+            </header>
+
+            {#if data.visits.length === 0}
+              <p class={styles.empty}>No pending or confirmed visits are affected.</p>
+            {:else}
+              <div class={styles.visits} data-testid="closures-affected-list">
+                {#each data.visits as visit (visit.id)}
+                  <article class={styles.visit}>
+                    <label class={styles.check}>
+                      <input
+                        type="checkbox"
+                        name="appointmentId"
+                        value={visit.id}
+                        form="closure-send-form"
+                        data-testid={`closure-recipient-${visit.id}`}
+                        checked={selectedIds.includes(visit.id)}
+                        onchange={(event) => toggleVisit(visit.id, event.currentTarget.checked)}
+                      />
+                      <span class="sr-only">Include {visit.patientName}</span>
+                    </label>
+
+                    <div class={styles.visitDetails}>
+                      <div class={styles.visitTitle}>
+                        <strong>{visit.patientName}</strong>
+                        <span class={`${styles.status} ${statusClass(visit.status)}`}>
+                          {visit.status}
+                        </span>
+                      </div>
+                      <p>
+                        <span class={styles.time}>{formatTime(visit.startsAt, timeZone)}</span>,
+                        {visit.serviceNameEn}
+                      </p>
+                      <p class={styles.muted}>{visit.source} · {contactLine(visit)}</p>
+                      {#if visit.messengerRecordedAt}
+                        <p class={styles.messenger} data-testid={`messenger-recorded-${visit.id}`}>
+                          Messenger follow-up recorded
+                        </p>
+                      {:else if data.closureId}
+                        <form method="POST" action="?/recordMessenger" use:enhance>
+                          <input
+                            type="hidden"
+                            name="operationKey"
+                            value={data.messengerKeys[visit.id] ?? ''}
+                          />
+                          <input type="hidden" name="closureId" value={data.closureId} />
+                          <input type="hidden" name="appointmentId" value={visit.id} />
+                          <input type="hidden" name="branchId" value={filterBranch} />
+                          <input type="hidden" name="date" value={filterDate} />
+                          <button
+                            type="submit"
+                            class={styles.messengerButton}
+                            data-testid={`messenger-record-${visit.id}`}
+                          >
+                            Record Messenger follow-up
+                          </button>
+                        </form>
+                      {/if}
+                    </div>
+                  </article>
+                {/each}
+              </div>
+            {/if}
+          </section>
+
+          {#if data.visits.length > 0}
+            <section class={styles.reviewCard} aria-labelledby="closure-preview-title">
+              <h2 id="closure-preview-title">Tell patients</h2>
+              <p class={styles.muted}>
+                {selectedVisits.length} of {data.visits.length} visits selected.
+              </p>
+
+              <div class={styles.reviewGrid}>
+                <fieldset class={styles.choiceGroup}>
+                  <legend class={styles.label}>Channel</legend>
+                  <label class={styles.choice}>
+                    <input
+                      type="radio"
+                      name="channel"
+                      value="sms"
+                      form="closure-send-form"
+                      data-testid="closures-channel-sms"
+                      bind:group={channel}
+                    />
+                    SMS
+                  </label>
+                  <label class={styles.choice}>
+                    <input
+                      type="radio"
+                      name="channel"
+                      value="email"
+                      form="closure-send-form"
+                      data-testid="closures-channel-email"
+                      bind:group={channel}
+                    />
+                    Email
+                  </label>
+                </fieldset>
+
+                <fieldset class={styles.choiceGroup}>
+                  <legend class={styles.label}>Language</legend>
+                  <label class={styles.choice}>
+                    <input
+                      type="radio"
+                      name="locale"
+                      value="en"
+                      form="closure-send-form"
+                      data-testid="closures-locale-en"
+                      bind:group={locale}
+                    />
+                    English
+                  </label>
+                  <label class={styles.choice}>
+                    <input
+                      type="radio"
+                      name="locale"
+                      value="tl"
+                      form="closure-send-form"
+                      data-testid="closures-locale-tl"
+                      bind:group={locale}
+                    />
+                    Tagalog
+                  </label>
+                </fieldset>
+              </div>
+
+              {#if selectedVisits.length > 0}
+                <div class={styles.preview} data-testid="closures-preview-text">
+                  <p>{previewText}</p>
+                </div>
+              {/if}
+
+              {#if !data.closureId}
+                <p class={styles.muted}>Close the date first to send this message.</p>
+              {:else}
+                <form
+                  id="closure-send-form"
+                  method="POST"
+                  action="?/send"
+                  use:enhance
+                  class={styles.sendForm}
+                >
+                  <input type="hidden" name="branchId" value={filterBranch} />
+                  <input type="hidden" name="date" value={filterDate} />
+                  <input type="hidden" name="closureId" value={data.closureId} />
+                  <button
+                    type="submit"
+                    class={styles.submit}
+                    data-testid="closures-send"
+                    disabled={selectedVisits.length === 0}
+                  >
+                    Send {channel === 'sms' ? 'SMS' : 'email'} to {selectedVisits.length}
+                  </button>
+                </form>
+              {/if}
+            </section>
           {/if}
 
-          {#if data.closureId}
-            <form
-              id="closure-send-form"
-              method="POST"
-              action="?/send"
-              use:enhance
-              class={styles.sendForm}
-            >
-              <input type="hidden" name="branchId" value={filterBranch} />
-              <input type="hidden" name="date" value={filterDate} />
-              <input type="hidden" name="closureId" value={data.closureId} />
-              <button
-                type="submit"
-                class={styles.submit}
-                data-testid="closures-send"
-                disabled={selectedVisits.length === 0}
-              >
-                Send selected via {channel === 'sms' ? 'SMS' : 'email'}
-              </button>
-            </form>
-          {/if}
-        </section>
-      {/if}
-
-      <DeliveryResults visits={data.visits} branchId={filterBranch} date={filterDate} />
+          <DeliveryResults visits={data.visits} branchId={filterBranch} date={filterDate} />
+        </div>
+      </div>
     {:else}
       <p class={styles.empty}>No branch is assigned to this account.</p>
     {/if}

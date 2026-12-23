@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { fail, redirect } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Actions, PageServerLoad } from './$types';
+import { monthStart } from '#lib/features/closures/month.ts';
+import { localDateInZone } from '#lib/server/calendar.ts';
 import {
   canAccessClosureBranch,
   loadClosureWorkspace,
@@ -38,7 +40,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       reopenKey: '',
       messengerKeys: {},
       unavailable: true,
-      isOwner: locals.isOwner
+      isOwner: locals.isOwner,
+      today: '',
+      openWeekdays: [] as number[],
+      closedDates: [] as string[]
     };
   }
 
@@ -51,7 +56,32 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     deliveryAdmin: createStaffAdminClient()
   });
 
-  return { ...workspace, isOwner: locals.isOwner };
+  // The month view: the branch's clinic days and the dates already closed.
+  const branch = workspace.selectedBranch;
+  let openWeekdays: number[] = [];
+  let closedDates: string[] = [];
+
+  if (branch && !workspace.unavailable) {
+    const [hours, closures] = await Promise.all([
+      locals.supabase.from('branch_hours').select('weekday').eq('branch_id', branch.id),
+      locals.supabase
+        .from('closures')
+        .select('local_date')
+        .eq('branch_id', branch.id)
+        .gte('local_date', monthStart(workspace.date))
+        .lt('local_date', monthStart(workspace.date, 1))
+    ]);
+    openWeekdays = [...new Set((hours.data ?? []).map((row) => row.weekday as number))];
+    closedDates = (closures.data ?? []).map((row) => row.local_date as string);
+  }
+
+  return {
+    ...workspace,
+    isOwner: locals.isOwner,
+    today: localDateInZone(new Date(), branch?.timeZone ?? 'Asia/Manila'),
+    openWeekdays,
+    closedDates
+  };
 };
 
 function read(form: FormData, key: string): string {

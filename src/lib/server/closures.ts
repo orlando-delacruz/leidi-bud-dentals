@@ -80,7 +80,13 @@ export async function loadClosureWorkspace(
     deliveryAdmin: SupabaseClient | null;
   }
 ): Promise<ClosureWorkspace> {
-  let query = supabase.from('branches').select('id, name, time_zone').order('name');
+  // Open branches first, matching the calendar.
+  let query = supabase
+    .from('branches')
+    .select('id, name, time_zone')
+    .order('active', { ascending: false })
+    .order('sort_order')
+    .order('name');
 
   if (!options.isOwner) {
     query = query.in('id', options.branchIds);
