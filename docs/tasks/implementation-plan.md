@@ -1,0 +1,58 @@
+# Remaining tasks
+
+As of 2026-12-23, on branch `develop`. Nothing has been pushed (no Git remote is set up).
+
+## 1. Finish the admin panel redesign
+
+Stages 1 to 5 are built and committed (sidebar, Calendar, Dashboard, Closures, Team and Settings). The login page is committed too.
+
+- [ ] Commit stage 6: the new Saved schedule page, and the Dashboard saving the offline copy. Built and tested, not committed.
+- [ ] Stage 7, final check: every staff page on desktop, tablet and phone, the full test run (including contract, integration and `supabase test db`), `npm run build`, and a review of the access rules.
+
+Design reference: [admin panel canvas](https://claude.ai/artifact/9Bgsq4hLeAp9CKmkGfxhyL).
+
+## 2. Open review findings
+
+From the [implementation review](../review/implementation-review.md), which holds the details. They were not rechecked after the redesign. Fixes need your approval first.
+
+High:
+
+- [ ] One-day branch hours are missing (IR-020BCDBEDBEF2A07)
+- [ ] Some settings changes ignore existing visits (IR-4D1A9671E87527F3)
+- [ ] Staff cannot send several required appointment updates (IR-99DFDC4D92065B30)
+- [ ] Verify: private demo access is enforced only by the app (IR-AE3CAE81FD7D5BA2)
+
+Medium:
+
+- [ ] A settings save can report failure after saving the change (IR-12B84FD9C65787A6)
+- [ ] Yenyen cannot pick a different branch when rescheduling (IR-3621DE33772F0ECA)
+- [ ] Staff appointment writes lose the original request key on retry (IR-53B554CEC1DBFAA3)
+- [ ] The service worker fetches staff code on the public site (IR-5A97A0EBB3A92CC9)
+- [ ] Patient updates do not start in the booking language (IR-B993B0B0ECF32E7E)
+- [ ] Saved schedules can stay stale after reconnect or sign-out (IR-BF5F80E8A230ACB4)
+
+## 3. Clinic confirmations before going public
+
+- [ ] Written consent for the patient photos, including a parent's consent for the child
+- [ ] The rest of the [clinic checklist](../../workflow/landing/clinic-checklist.md): contacts, open days, prices, treatment lengths, reviews, privacy and terms
+- [ ] [Tagalog wording review](../../workflow/landing/tagalog-review.md), plus the newer landing page text
+- [ ] Decide whether staff can edit prices (view-only for now)
+
+## 4. Release tasks
+
+Listed in [phase 00](../implementation/phase00-setup.md) and the [launch guide](../implementation/phase07-launch.md). Each needs its own approval.
+
+- [ ] Private demo protection set up and checked (T033)
+- [ ] Phone, keyboard and screen-reader checks, and clinic approval in both languages (T035)
+- [ ] Real SMS and email sending (T036)
+- [ ] Live approval and recovery steps (T037)
+- [ ] Hosted setup: decide on a private GitHub repository, then push and deploy
+
+## 5. Small follow-ups
+
+- [ ] Try the new pages and the gallery on a real Android phone, iPhone and touchpad
+- [ ] One calendar live-update test failed once, then passed 12 of 12 reruns. Watch for it.
+- [ ] Remove old practice data from the local database ("Demo" and "Staff Cleaning" services, two inactive "Staff Test" branches)
+- [ ] Find out why the local `supabase_vector` container keeps restarting
+- [ ] Update the [UI](../ui.md) and [UX](../ux.md) guides to describe the redesigned staff pages
+- [ ] Refresh the generated doc sections with `node scripts/sync-docs.mjs` (`--check` reports them out of date)

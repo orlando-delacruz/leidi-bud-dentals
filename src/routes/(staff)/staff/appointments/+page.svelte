@@ -9,10 +9,7 @@
     startCalendarRealtime,
     type CalendarRealtimeStatus
   } from '#lib/features/calendar/calendar-realtime.ts';
-  import {
-    fetchScheduleSnapshot,
-    saveScheduleSnapshot
-  } from '#lib/features/calendar/offline-schedule.ts';
+  import { keepOfflineCopy } from '#lib/features/calendar/offline-schedule.ts';
   import styles from '#lib/features/calendar/Calendar.module.css';
   import NewVisitDialog from '#lib/features/calendar/NewVisitDialog.svelte';
   import VisitDetail from '#lib/features/calendar/VisitDetail.svelte';
@@ -129,11 +126,7 @@
     if (key === snapshotKey) return;
 
     snapshotKey = key;
-    void (async () => {
-      const result = await fetchScheduleSnapshot(branch.id, date, date, { save: false });
-      if (snapshotKey !== key || !result.ok) return;
-      await saveScheduleSnapshot(result.snapshot);
-    })();
+    void keepOfflineCopy(branch.id, date);
   });
 
   $effect(() => {

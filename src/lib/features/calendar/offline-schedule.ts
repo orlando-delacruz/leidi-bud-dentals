@@ -69,6 +69,12 @@ export async function clearScheduleSnapshot(): Promise<void> {
   }).finally(() => db.close());
 }
 
+/** Refreshes the device's limited copy of one day, for use without internet. */
+export async function keepOfflineCopy(branchId: string, date: string): Promise<void> {
+  const result = await fetchScheduleSnapshot(branchId, date, date, { save: false });
+  if (result.ok) await saveScheduleSnapshot(result.snapshot);
+}
+
 export async function fetchScheduleSnapshot(
   branchId: string,
   from: string,

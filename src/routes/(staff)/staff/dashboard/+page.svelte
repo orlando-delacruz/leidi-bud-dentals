@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
+  import { onMount } from 'svelte';
+  import { keepOfflineCopy } from '#lib/features/calendar/offline-schedule.ts';
   import type { PageProps } from './$types';
   import { formatDate, formatTime } from '#lib/features/calendar/format.ts';
   import VisitsChart from '#lib/features/dashboard/VisitsChart.svelte';
@@ -11,6 +13,12 @@
 
   const board = $derived(data.dashboard);
   const calendar = resolve('/(staff)/staff/appointments');
+
+  // Staff land here, so today's copy for offline use is saved from here too.
+  onMount(() => {
+    const branch = data.dashboard?.todayBranches[0];
+    if (branch && navigator.onLine) void keepOfflineCopy(branch.id, data.dashboard!.today);
+  });
 
   const branchOf = (id: string) => board?.branches.find((branch) => branch.id === id);
   const nameOf = (id: string) => branchOf(id)?.name ?? '';

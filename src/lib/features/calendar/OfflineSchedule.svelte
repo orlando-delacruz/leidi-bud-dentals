@@ -7,6 +7,7 @@
     readScheduleSnapshot,
     type StoredScheduleSnapshot
   } from './offline-schedule.ts';
+  import { formatDate, formatTime } from './format.ts';
   import styles from './OfflineSchedule.module.css';
 
   type Status = 'loading' | 'ready' | 'empty' | 'denied';
@@ -76,14 +77,6 @@
     status = 'empty';
   }
 
-  function formatTime(instant: string): string {
-    return new Intl.DateTimeFormat('en-PH', {
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: snapshot?.branch.timeZone ?? 'Asia/Manila'
-    }).format(new Date(instant));
-  }
-
   function savedAtLabel(): string {
     if (!snapshot) return '';
     return new Intl.DateTimeFormat('en-PH', {
@@ -94,7 +87,7 @@
   }
 
   function statusLabel(status: string): string {
-    if (status === 'pending') return 'Pending';
+    if (status === 'pending') return 'Waiting';
     if (status === 'confirmed') return 'Confirmed';
     return status;
   }
@@ -102,11 +95,8 @@
 
 <section class={styles.panel} data-testid="offline-schedule" aria-labelledby="offline-title">
   <header class={styles.header}>
-    <div>
-      <h1 id="offline-title">Saved schedule</h1>
-      <p class={styles.muted}>Read-only. Patient names and contact details are never saved here.</p>
-    </div>
-    <span class={styles.badge}>{online ? 'Online check' : 'Offline'}</span>
+    <h1 id="offline-title">Saved schedule</h1>
+    <p class={styles.muted}>A read-only copy for when the internet is down.</p>
   </header>
 
   {#if status === 'loading'}
@@ -129,20 +119,32 @@
       <a class={styles.link} href={resolve('/(staff)/staff/login')}>Sign in</a>
     </div>
   {:else if snapshot}
-    <div class={styles.summary}>
+    <div class={styles.banner}>
       <div>
-        <h2>{snapshot.branch.name}</h2>
-        <p class={styles.muted} data-testid="offline-date">
-          {snapshot.from === snapshot.to ? snapshot.from : `${snapshot.from} – ${snapshot.to}`}
-        </p>
+        <h2>{online ? 'You are online' : 'You are offline'}</h2>
+        <p class={styles.muted} data-testid="offline-saved-at">Saved {savedAtLabel()}</p>
+        <p class={styles.muted}>Patient names and contact details are never saved here.</p>
       </div>
-      <p class={styles.saved} data-testid="offline-saved-at">Last refreshed {savedAtLabel()}</p>
+      <div class={styles.actions}>
+        {#if online}
+          <a class={styles.link} href={resolve('/(staff)/staff/appointments')}>Open calendar</a>
+        {/if}
+        <button type="button" class={styles.clear} data-testid="offline-clear" onclick={clearSaved}>
+          Clear copy
+        </button>
+      </div>
     </div>
 
-    <div class={styles.days}>
+    <div class={styles.days} data-testid="offline-date">
       {#each snapshot.days as day (day.date)}
         <section class={styles.day}>
-          <h3>{day.date}</h3>
+          <header class={styles.dayHead}>
+            <div>
+              <h3>{formatDate(day.date, { weekday: 'long' })}</h3>
+              <p class={styles.muted}>{formatDate(day.date, { month: 'long', day: 'numeric' })}</p>
+            </div>
+            <span class={styles.branch}>{snapshot.branch.name}</span>
+          </header>
 
           {#if day.appointments.length === 0}
             <p class={styles.muted}>No booked visits.</p>
@@ -150,8 +152,16 @@
             <ul class={styles.appointments}>
               {#each day.appointments as appointment (appointment.id)}
                 <li class={styles.appointment} data-testid="offline-appointment">
-                  <span class={styles.time}>{formatTime(appointment.startsAt)}</span>
-                  <span class={styles.status}>{statusLabel(appointment.status)}</span>
+                  <span class={styles.time}>
+                    {formatTime(appointment.startsAt, snapshot.branch.timeZone)}
+                  </span>
+                  <span
+                    class="{styles.status} {appointment.status === 'pending'
+                      ? styles.waiting
+                      : styles.confirmed}"
+                  >
+                    {statusLabel(appointment.status)}
+                  </span>
                 </li>
               {/each}
             </ul>
@@ -159,9 +169,5 @@
         </section>
       {/each}
     </div>
-
-    <button type="button" class={styles.clear} data-testid="offline-clear" onclick={clearSaved}>
-      Clear saved schedule
-    </button>
   {/if}
 </section>

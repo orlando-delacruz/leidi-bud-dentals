@@ -85,7 +85,13 @@ test.describe('offline schedule journey', () => {
     await page.goto('/offline');
 
     await expect(page.getByTestId('offline-schedule')).toBeVisible();
-    await expect(page.getByTestId('offline-date')).toContainText(fixture.monday);
+    await expect(page.getByTestId('offline-date')).toContainText(
+      new Intl.DateTimeFormat('en-US', {
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC'
+      }).format(new Date(`${fixture.monday}T00:00:00Z`))
+    );
     await expect(page.getByTestId('offline-appointment')).toHaveCount(1);
     await expect(page.locator('body')).not.toContainText(fixture.patientA);
 
