@@ -5,6 +5,7 @@
   import ClosureMonth from '#lib/features/closures/ClosureMonth.svelte';
   import { formatDate, formatTime } from '#lib/features/calendar/format.ts';
   import DeliveryResults from '#lib/features/closures/DeliveryResults.svelte';
+  import PatientUpdateForm from '#lib/features/messages/PatientUpdateForm.svelte';
   import styles from '#lib/features/closures/Closure.module.css';
 
   let { data, form }: PageProps = $props();
@@ -52,7 +53,9 @@
             ? 'Retry sent. Review the updated delivery result.'
             : data.saved === 'messenger'
               ? 'Messenger follow-up recorded.'
-              : null
+              : data.saved === 'update'
+                ? 'Update queued. Review its result below.'
+                : null
   );
   const formError = $derived(form && 'formError' in form ? form.formError : null);
   const formErrorText = $derived(
@@ -407,6 +410,31 @@
           {/if}
 
           <DeliveryResults visits={data.visits} branchId={filterBranch} date={filterDate} />
+
+          {#if Object.keys(data.reopening).length > 0}
+            <section class={styles.reviewCard} aria-labelledby="reopening-title">
+              <h2 id="reopening-title">Tell patients the date is open again</h2>
+              <p class={styles.muted}>Only patients already told about the closure are listed.</p>
+              {#each data.visits as visit (visit.id)}
+                {@const update = data.reopening[visit.id]}
+                {#if update}
+                  <div>
+                    <strong>{visit.patientName}</strong>
+                    <PatientUpdateForm
+                      {update}
+                      patientName={visit.patientName}
+                      pending={visit.status === 'pending'}
+                      branchName={data.selectedBranch?.name ?? 'The clinic'}
+                      startsAt={visit.startsAt}
+                      {timeZone}
+                      phone={visit.patientPhone}
+                      email={visit.patientEmail}
+                    />
+                  </div>
+                {/if}
+              {/each}
+            </section>
+          {/if}
         </div>
       </div>
     {:else}

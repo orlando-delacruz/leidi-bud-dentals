@@ -21,6 +21,8 @@ import {
 } from '#lib/server/delivery.ts';
 import { createSimulatedDeliveryAdapter } from '#lib/server/simulated-delivery.ts';
 import { createStaffAdminClient } from '#lib/server/staff.ts';
+import { patientUpdateAction } from '#lib/server/appointment-notice-actions.ts';
+import { loadReopeningUpdates } from '#lib/server/appointment-notices.ts';
 import { isUuid, isValidIsoDate } from '#lib/server/scheduling.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -44,6 +46,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       today: '',
       openWeekdays: [] as number[],
       openDates: [] as string[],
+      reopening: {},
       closedDates: [] as string[]
     };
   }
@@ -84,8 +87,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     closedDates = (closures.data ?? []).map((row) => row.local_date as string);
   }
 
+  const admin = createStaffAdminClient();
+  const reopening =
+    admin && branch && !workspace.closureId
+      ? await loadReopeningUpdates(admin, branch.id, workspace.date, workspace.visits)
+      : {};
+
   return {
     ...workspace,
+    reopening,
     isOwner: locals.isOwner,
     today: localDateInZone(new Date(), branch?.timeZone ?? 'Asia/Manila'),
     openWeekdays,
@@ -252,6 +262,16 @@ export const actions: Actions = {
 
     redirect(303, closureUrl(branchId, date, 'sent'));
   },
+
+  sendUpdate: async (event) =>
+    patientUpdateAction(event, 'reopening', 'send', (branchId, date) =>
+      closureUrl(branchId, date, 'update')
+    ),
+
+  retryUpdate: async (event) =>
+    patientUpdateAction(event, 'reopening', 'retry', (branchId, date) =>
+      closureUrl(branchId, date, 'update')
+    ),
 
   retry: async ({ request, locals }) => {
     if (!locals.user || !locals.staff || !locals.supabase) {

@@ -23,10 +23,12 @@ From the [implementation review](../review/implementation-review.md), which hold
 
 High:
 
-- [ ] One-day branch hours are missing (IR-020BCDBEDBEF2A07)
-- [ ] Some settings changes ignore existing visits (IR-4D1A9671E87527F3)
-- [ ] Staff cannot send several required appointment updates (IR-99DFDC4D92065B30)
-- [ ] Verify: private demo access is enforced only by the app (IR-AE3CAE81FD7D5BA2)
+- [x] One-day branch hours (IR-020BCDBEDBEF2A07): migration `0012`, edited under Settings
+- [x] Settings changes check saved visits (IR-4D1A9671E87527F3): migration `0011`
+- [x] Appointment and reopening updates can be previewed and sent (IR-99DFDC4D92065B30): migration `0013`. Delivery is simulated and the clinic has not approved the wording.
+- [ ] Verify: private demo access is enforced only by the app (IR-AE3CAE81FD7D5BA2). The local database tests pass; it still needs the separate hosted demo project.
+
+The three fixes are not live: apply migrations `0011` to `0013` to the online database, then merge into `develop`. Deploying the code first breaks the public pages.
 
 Medium:
 
@@ -43,6 +45,7 @@ Medium:
 - [ ] The rest of the [clinic checklist](../../workflow/landing/clinic-checklist.md): contacts, prices, treatment lengths, reviews, privacy and terms
 - [ ] Holiday closures: the weekly hours offer times on holidays such as 25 December and 1 January until a closure is added
 - [ ] [Tagalog wording review](../../workflow/landing/tagalog-review.md), plus the newer landing page text
+- [ ] Approve the patient update wording in `src/lib/features/messages/templates.ts`, English and Tagalog
 - [ ] Decide whether staff can edit prices (view-only for now)
 
 ## 4. Release tasks

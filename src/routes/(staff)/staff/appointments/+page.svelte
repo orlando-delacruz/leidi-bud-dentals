@@ -51,7 +51,9 @@
             ? 'Appointment cancelled.'
             : data.saved === 'reschedule'
               ? 'Appointment rescheduled.'
-              : null
+              : data.saved === 'update'
+                ? 'Update queued. Review its result below.'
+                : null
   );
   const formErrorText = $derived(
     formError === 'access_denied'
@@ -295,6 +297,7 @@
       {#if selected}
         {#key selected.id}
           <VisitDetail
+            update={data.updates[selected.id]}
             visit={selected}
             branch={data.selectedBranch}
             date={data.date}

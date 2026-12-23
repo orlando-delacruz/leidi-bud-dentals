@@ -2,6 +2,8 @@
   import { untrack } from 'svelte';
   import { enhance } from '$app/forms';
   import type { CalendarAppointment } from '#lib/server/calendar.ts';
+  import PatientUpdateForm from '#lib/features/messages/PatientUpdateForm.svelte';
+  import type { PatientUpdate } from '#lib/server/appointment-notices.ts';
   import SlotPicker from './SlotPicker.svelte';
   import { formatDate, formatTime, statusLabels } from './format.ts';
   import styles from './Calendar.module.css';
@@ -11,9 +13,10 @@
     branch: { id: string; name: string; timeZone: string };
     date: string;
     refresh: unknown;
+    update?: PatientUpdate;
   }
 
-  let { visit, branch, date, refresh }: Props = $props();
+  let { visit, branch, date, refresh, update }: Props = $props();
 
   // The parent re-creates this panel for another visit, so these start over.
   let moving = $state(false);
@@ -111,5 +114,20 @@
         <button type="submit" class={styles.button}>Move visit</button>
       </form>
     {/if}
+  {/if}
+
+  {#if update}
+    {#key update.eventId}
+      <PatientUpdateForm
+        {update}
+        patientName={visit.patientName}
+        pending={visit.status === 'pending'}
+        branchName={branch.name}
+        startsAt={visit.startsAt}
+        timeZone={branch.timeZone}
+        phone={visit.patientPhone}
+        email={visit.patientEmail}
+      />
+    {/key}
   {/if}
 </aside>

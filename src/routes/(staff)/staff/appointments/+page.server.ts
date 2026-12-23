@@ -15,6 +15,9 @@ import {
   type WeekBranch,
   type WeekData
 } from '#lib/server/calendar-week.ts';
+import { patientUpdateAction } from '#lib/server/appointment-notice-actions.ts';
+import { loadPatientUpdates } from '#lib/server/appointment-notices.ts';
+import { createStaffAdminClient } from '#lib/server/staff.ts';
 import { parseGuestBookingInput } from '#lib/server/bookings.ts';
 import { isUuid, isValidIsoDate } from '#lib/server/scheduling.ts';
 
@@ -33,6 +36,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       week: emptyWeek,
       appointments: [],
       offerings: [],
+      updates: {},
       saved: '',
       unavailable: true
     };
@@ -94,6 +98,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       week: emptyWeek,
       appointments: [],
       offerings: [],
+      updates: {},
       saved: '',
       unavailable: false
     };
@@ -112,11 +117,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     lengths.length > 0 ? Math.min(...lengths) : null
   );
 
+  const admin = createStaffAdminClient();
+  const updates = admin ? await loadPatientUpdates(admin, calendar?.appointments ?? []) : {};
+
   return {
     branches,
     selectedBranch,
     date,
     week,
+    updates,
     appointments: calendar?.appointments ?? [],
     offerings,
     saved,
@@ -242,6 +251,16 @@ export const actions: Actions = {
       calendarUrl(branchId, date, 'cancel')
     );
   },
+
+  sendUpdate: async (event) =>
+    patientUpdateAction(event, 'visit', 'send', (branchId, date) =>
+      calendarUrl(branchId, date, 'update')
+    ),
+
+  retryUpdate: async (event) =>
+    patientUpdateAction(event, 'visit', 'retry', (branchId, date) =>
+      calendarUrl(branchId, date, 'update')
+    ),
 
   reschedule: async ({ request, locals }) => {
     if (!locals.user || !locals.staff || !locals.supabase) {
