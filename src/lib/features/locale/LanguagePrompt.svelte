@@ -11,7 +11,15 @@
     const saved = document.cookie
       .split('; ')
       .some((entry) => entry.startsWith(`${LOCALE_COOKIE}=`));
-    if (!saved) dialog.showModal();
+    if (saved) return;
+
+    // On the homepage, wait for the opening animation to clear.
+    const ask = () => dialog.showModal();
+    const opening = document.documentElement.dataset.opening;
+    if (!opening || opening === 'seen' || opening === 'done') return ask();
+
+    document.addEventListener('opening-done', ask, { once: true });
+    return () => document.removeEventListener('opening-done', ask);
   });
 
   function choose(code: Locale): void {

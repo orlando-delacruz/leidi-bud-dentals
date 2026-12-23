@@ -9,7 +9,7 @@
 </script>
 
 <div class={styles.portrait}>
-  <svg class={styles.enamel} aria-hidden="true" viewBox="0 0 560 680">
+  <svg class={styles.enamel} data-opening-target="tooth" aria-hidden="true" viewBox="0 0 560 680">
     <defs>
       <linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#f0d79a"></stop>
@@ -29,6 +29,13 @@
       stroke-width="12"
     ></path>
   </svg>
-  <img class={styles.crown} src={crown} alt="" width="800" height="411" />
+  <img
+    class={styles.crown}
+    data-opening-target="crown"
+    src={crown}
+    alt=""
+    width="800"
+    height="411"
+  />
   <img class={styles.dentist} src={dentist} alt={$c.portraitAlt} width="704" height="958" />
 </div>

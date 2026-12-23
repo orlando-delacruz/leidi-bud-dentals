@@ -3,6 +3,7 @@
   import type { PageProps } from './$types';
   import { LOCALE_CONTEXT, type LocaleContext } from '#lib/features/locale/locale.ts';
   import styles from '#lib/features/landing/shared/styles/landing.module.css';
+  import Opening from '#lib/features/landing/opening/Opening.svelte';
   import TabBar from '#lib/features/landing/shared/components/TabBar.svelte';
   import Hero from '#lib/features/landing/sections/hero/Hero.svelte';
   import HeroHeader from '#lib/features/landing/sections/hero/HeroHeader.svelte';
@@ -26,6 +27,8 @@
     rel="stylesheet"
   />
 </svelte:head>
+
+<Opening />
 
 <div class="{styles.root} {styles.tabbed}">
   <HeroHeader />
