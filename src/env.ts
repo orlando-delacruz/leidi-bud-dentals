@@ -2,6 +2,9 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 
 const optional = (value: string | undefined) => value;
 
+// Supabase's Vercel connection names these without the PUBLIC_ prefix.
+const orFrom = (name: string) => (value: string | undefined) => value || process.env[name];
+
 export const variables = defineEnvVars({
   APP_ENV: {
     schema: optional,
@@ -21,12 +24,12 @@ export const variables = defineEnvVars({
   },
   PUBLIC_SUPABASE_URL: {
     public: true,
-    schema: optional,
+    schema: orFrom('SUPABASE_URL'),
     description: 'Supabase project URL for browser and server clients.'
   },
   PUBLIC_SUPABASE_PUBLISHABLE_KEY: {
     public: true,
-    schema: optional,
+    schema: orFrom('SUPABASE_PUBLISHABLE_KEY'),
     description: 'Supabase publishable key for browser and server clients.'
   },
   SUPABASE_SECRET_KEY: {
