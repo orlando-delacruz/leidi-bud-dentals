@@ -549,7 +549,7 @@ select throws_ok(
       '[{"weekday":1,"open_local":"14:00","close_local":"17:00"}]'::jsonb
     )
   $sql$,
-  '23514',
+  'LB001',
   null::text,
   'timing changes that conflict with saved visits are rejected'
 );

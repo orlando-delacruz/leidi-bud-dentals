@@ -4,6 +4,7 @@ import type { Actions, PageServerLoad } from './$types';
 import {
   loadBranchHours,
   loadConfiguration,
+  loadConflictingVisits,
   saveBranchDetails,
   saveBranchTiming,
   saveOffering,
@@ -65,8 +66,17 @@ function parseHours(raw: FormDataEntryValue | null): HourWindowInput[] | null {
   }
 }
 
-function actionFailure(action: string, result: ConfigurationResult) {
+async function actionFailure(
+  action: string,
+  result: ConfigurationResult,
+  supabase: NonNullable<App.Locals['supabase']>
+) {
   if (result.ok) return { action };
+
+  if (result.code === 'visits') {
+    const conflicts = await loadConflictingVisits(supabase, result.conflicts);
+    return fail(409, { action, formError: 'visits', conflicts });
+  }
 
   if (result.code === 'invalid' || result.code === 'conflict' || result.code === 'overlap') {
     return fail(400, { action, fields: result.fields ?? {} });
@@ -96,7 +106,7 @@ export const actions: Actions = {
       active: form.get('active') === 'on'
     });
 
-    return actionFailure('branch', result);
+    return actionFailure('branch', result, locals.supabase);
   },
 
   saveTiming: async ({ request, locals }) => {
@@ -122,7 +132,7 @@ export const actions: Actions = {
       hours
     });
 
-    return actionFailure('timing', result);
+    return actionFailure('timing', result, locals.supabase);
   },
 
   saveService: async ({ request, locals }) => {
@@ -144,7 +154,7 @@ export const actions: Actions = {
       active: form.get('active') === 'on'
     });
 
-    return actionFailure('service', result);
+    return actionFailure('service', result, locals.supabase);
   },
 
   saveOffering: async ({ request, locals }) => {
@@ -163,6 +173,6 @@ export const actions: Actions = {
       onlineBookingEnabled: form.get('onlineBookingEnabled') === 'on'
     });
 
-    return actionFailure('offering', result);
+    return actionFailure('offering', result, locals.supabase);
   }
 };

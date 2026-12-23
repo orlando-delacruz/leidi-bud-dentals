@@ -4,6 +4,8 @@
   import type { PageProps } from './$types';
   import BranchSettings from '#lib/features/staff/BranchSettings.svelte';
   import ServiceSettings from '#lib/features/staff/ServiceSettings.svelte';
+  import type { ConflictingVisit } from '#lib/server/configuration.ts';
+  import { formatDate, formatTime } from '#lib/features/calendar/format.ts';
   import styles from '#lib/features/staff/Staff.module.css';
 
   let { data, form }: PageProps = $props();
@@ -31,6 +33,10 @@
               ? 'Branch service saved.'
               : null
   );
+  const conflicts = $derived(
+    form && 'conflicts' in form ? (form.conflicts as ConflictingVisit[]) : []
+  );
+  const calendar = resolve('/(staff)/staff/appointments');
   const formErrorText = $derived(
     formError === 'access_denied'
       ? 'Owner access is required.'
@@ -79,6 +85,22 @@
     {/if}
     {#if formErrorText}
       <div class={styles.summary} role="alert">{formErrorText}</div>
+    {/if}
+    {#if formError === 'visits'}
+      <div class={styles.summary} role="alert" data-testid="settings-conflicts">
+        <p>Not saved. Move or cancel these visits first, then save again.</p>
+        <ul>
+          {#each conflicts as visit (visit.id)}
+            <li>
+              <a href="{calendar}?branch={visit.branchId}&date={visit.date}">
+                {formatDate(visit.date, { weekday: 'short', month: 'short', day: 'numeric' })},
+                {formatTime(visit.startsAt, visit.timeZone)}
+              </a>
+              {visit.patientName}, {visit.serviceName}, {visit.branchName}
+            </li>
+          {/each}
+        </ul>
+      </div>
     {/if}
 
     {#if tab === 'services'}

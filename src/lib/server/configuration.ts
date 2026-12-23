@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { localDateInZone } from '#lib/server/calendar.ts';
 
 export interface ConfigurationBranch {
   id: string;
@@ -53,7 +54,8 @@ export type ConfigurationResult =
       ok: false;
       code: 'access_denied' | 'invalid' | 'conflict' | 'overlap' | 'unavailable';
       fields?: Record<string, string>;
-    };
+    }
+  | { ok: false; code: 'visits'; conflicts: string[] };
 
 const TIME = /^\d{2}:\d{2}(:\d{2})?$/;
 
@@ -191,7 +193,7 @@ export async function saveBranchDetails(
     .select('id');
 
   if (error) {
-    return mapWriteError(error.code);
+    return mapWriteError(error);
   }
 
   if ((data ?? []).length === 0) {
@@ -258,6 +260,8 @@ export async function saveBranchTiming(
 
   if (!error) return { ok: true };
 
+  if (error.code === VISIT_CONFLICT) return visitConflict(error.details);
+
   if (error.code === '23P01') {
     return { ok: false, code: 'overlap', fields: { hours: 'overlap' } };
   }
@@ -266,7 +270,7 @@ export async function saveBranchTiming(
     return { ok: false, code: 'conflict', fields: { hours: 'conflict' } };
   }
 
-  return mapWriteError(error.code);
+  return mapWriteError(error);
 }
 
 export async function saveService(
@@ -307,7 +311,7 @@ export async function saveService(
     : await supabase.from('services').insert(values).select('id').single();
 
   if (result.error) {
-    return mapWriteError(result.error.code);
+    return mapWriteError(result.error);
   }
 
   const subjectId = Array.isArray(result.data)
@@ -354,7 +358,7 @@ export async function saveOffering(
     .select('branch_id');
 
   if (error) {
-    return mapWriteError(error.code);
+    return mapWriteError(error);
   }
 
   if ((data ?? []).length === 0) {
@@ -368,7 +372,74 @@ export async function saveOffering(
   return { ok: true };
 }
 
-function mapWriteError(code: string | undefined): ConfigurationResult {
+// Raised by the database when saved visits would no longer fit the new settings.
+const VISIT_CONFLICT = 'LB001';
+
+function visitConflict(details: string | undefined): ConfigurationResult {
+  try {
+    const ids: unknown = JSON.parse(details ?? '[]');
+    return { ok: false, code: 'visits', conflicts: Array.isArray(ids) ? ids.map(String) : [] };
+  } catch {
+    return { ok: false, code: 'visits', conflicts: [] };
+  }
+}
+
+export interface ConflictingVisit {
+  id: string;
+  branchId: string;
+  branchName: string;
+  date: string;
+  startsAt: string;
+  timeZone: string;
+  patientName: string;
+  serviceName: string;
+}
+
+export async function loadConflictingVisits(
+  supabase: SupabaseClient,
+  ids: string[]
+): Promise<ConflictingVisit[]> {
+  const { data, error } = await supabase
+    .from('appointments')
+    .select('id, branch_id, starts_at, patient_name, services(name_en), branches(name, time_zone)')
+    .in('id', ids)
+    .order('starts_at');
+
+  if (error) return [];
+
+  type One<T> = T | T[] | null;
+  const one = <T>(value: One<T>): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
+
+  return (
+    (data ?? []) as unknown as Array<{
+      id: string;
+      branch_id: string;
+      starts_at: string;
+      patient_name: string;
+      services: One<{ name_en: string }>;
+      branches: One<{ name: string; time_zone: string }>;
+    }>
+  ).map((visit) => {
+    const branch = one(visit.branches);
+    const timeZone = branch?.time_zone ?? 'Asia/Manila';
+
+    return {
+      id: visit.id,
+      branchId: visit.branch_id,
+      branchName: branch?.name ?? 'Branch',
+      date: localDateInZone(new Date(visit.starts_at), timeZone),
+      startsAt: visit.starts_at,
+      timeZone,
+      patientName: visit.patient_name,
+      serviceName: one(visit.services)?.name_en ?? 'Service'
+    };
+  });
+}
+
+function mapWriteError(error: { code?: string; details?: string }): ConfigurationResult {
+  const { code } = error;
+
+  if (code === VISIT_CONFLICT) return visitConflict(error.details);
   if (code === '42501') return { ok: false, code: 'access_denied' };
 
   if (code === '23514') {
