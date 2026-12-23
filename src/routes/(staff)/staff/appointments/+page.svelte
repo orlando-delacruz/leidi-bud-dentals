@@ -1,9 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { enhance } from '$app/forms';
+  import { resolve } from '$app/paths';
   import { invalidateAll } from '$app/navigation';
   import type { PageProps } from './$types';
-  import Field from '#lib/components/Field.svelte';
   import {
     startCalendarRealtime,
     type CalendarRealtimeStatus
@@ -13,15 +13,17 @@
     saveScheduleSnapshot
   } from '#lib/features/calendar/offline-schedule.ts';
   import styles from '#lib/features/calendar/Calendar.module.css';
-  import { smoothDetails } from '#lib/components/accordion.ts';
+  import NewVisitDialog from '#lib/features/calendar/NewVisitDialog.svelte';
+  import VisitDetail from '#lib/features/calendar/VisitDetail.svelte';
+  import WeekStrip from '#lib/features/calendar/WeekStrip.svelte';
+  import { formatDate, formatTime, statusLabels } from '#lib/features/calendar/format.ts';
+  import { addDays } from '#lib/features/calendar/dates.ts';
 
   let { data, form }: PageProps = $props();
 
   let filterDate = $state(untrack(() => data.date));
-  let createDate = $state(untrack(() => data.date));
-  let createTime = $state('');
-  let rescheduleDates = $state<Record<string, string>>({});
-  let rescheduleTimes = $state<Record<string, string>>({});
+  let selectedId = $state('');
+  let newVisit = $state<{ from: string | null } | null>(null);
   let lastCalendarDate = untrack(() => data.date);
   let liveStatus = $state<CalendarRealtimeStatus>('connecting');
   let refreshTimer: ReturnType<typeof setTimeout> | null = null;
@@ -32,7 +34,6 @@
     if (data.date === lastCalendarDate) return;
     lastCalendarDate = data.date;
     filterDate = data.date;
-    createDate = data.date;
   });
 
   const formAction = $derived(form && 'action' in form ? form.action : null);
@@ -67,28 +68,50 @@
                 : null
   );
 
-  function formatTime(instant: string): string {
-    return new Intl.DateTimeFormat('en-PH', {
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: data.selectedBranch?.timeZone ?? 'Asia/Manila'
-    }).format(new Date(instant));
-  }
-
-  function statusClass(status: string): string {
-    if (status === 'pending') return styles.pending;
-    if (status === 'confirmed') return styles.confirmed;
-    if (status === 'cancelled') return styles.cancelled;
-    if (status === 'declined') return styles.declined;
-    return styles.expired;
-  }
-
-  function contactLine(appointment: (typeof data.appointments)[number]): string {
-    return appointment.patientPhone ?? appointment.patientEmail ?? 'No contact details';
-  }
-
   const activeOfferings = $derived(data.offerings.filter((offering) => offering.active));
   const selectedBranchId = $derived(data.selectedBranch?.id ?? null);
+  const timeZone = $derived(data.selectedBranch?.timeZone ?? 'Asia/Manila');
+
+  // Without a choice, show the first request that still needs an answer.
+  const selected = $derived(
+    data.appointments.find((item) => item.id === selectedId) ??
+      data.appointments.find((item) => item.status === 'pending') ??
+      data.appointments[0] ??
+      null
+  );
+
+  // Visits and free time together, in the order of the day.
+  const rows = $derived(
+    [
+      ...data.appointments.map((visit) => ({
+        at: visit.startsAt,
+        key: visit.id,
+        visit,
+        gap: null
+      })),
+      ...data.week.openTimes.map((gap) => ({
+        at: gap.startsAt,
+        key: gap.startsAt,
+        visit: null,
+        gap
+      }))
+    ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  );
+  const booked = $derived(
+    data.appointments.filter((item) => item.status === 'pending' || item.status === 'confirmed')
+      .length
+  );
+
+  const weekHref = (date: string) =>
+    `${resolve('/(staff)/staff/appointments')}?branch=${selectedBranchId}&date=${date}`;
+
+  function select(id: string, button: HTMLElement): void {
+    selectedId = id;
+    // On a phone the details sit above the list.
+    if (matchMedia('(max-width: 47.99rem)').matches) {
+      button.closest('section')?.previousElementSibling?.scrollIntoView({ block: 'start' });
+    }
+  }
   let snapshotKey = untrack(() => '');
 
   $effect(() => {
@@ -175,8 +198,44 @@
   <header class={styles.pageHeader}>
     <div>
       <h1>Calendar</h1>
-      <p>Staff bookings, requests and appointment status.</p>
+      <p>See, confirm and move visits.</p>
     </div>
+
+    {#if data.selectedBranch}
+      <div class={styles.headerActions}>
+        <!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in weekHref() -->
+        <div class={styles.weekNav}>
+          <a
+            class={styles.round}
+            href={weekHref(addDays(data.date, -7))}
+            aria-label="Previous week"
+          >
+            ‹
+          </a>
+          <span class={styles.weekLabel}>
+            {formatDate(data.week.days[0]?.date ?? data.date, { month: 'short', day: 'numeric' })}
+            to {formatDate(data.week.days[6]?.date ?? data.date, {
+              month: 'short',
+              day: 'numeric'
+            })}
+          </span>
+          <a class={styles.round} href={weekHref(addDays(data.date, 7))} aria-label="Next week">
+            ›
+          </a>
+        </div>
+        <!-- eslint-enable svelte/no-navigation-without-resolve -->
+        {#if activeOfferings.length > 0}
+          <button
+            type="button"
+            class={styles.button}
+            data-testid="calendar-new"
+            onclick={() => (newVisit = { from: null })}
+          >
+            New visit
+          </button>
+        {/if}
+      </div>
+    {/if}
   </header>
 
   {#if data.unavailable}
@@ -185,269 +244,150 @@
     </div>
   {:else if data.selectedBranch}
     <form method="POST" action="?/refresh" use:enhance class={styles.filters}>
-      <div class={styles.field}>
-        <label class={styles.label} for="calendar-branch">Branch</label>
+      <label class={styles.field}>
+        <span>Branch</span>
         <select
           id="calendar-branch"
           name="branch"
           data-testid="calendar-branch"
-          class={styles.select}
+          class={styles.control}
           value={data.selectedBranch.id}
         >
           {#each data.branches as branch (branch.id)}
             <option value={branch.id}>{branch.name}</option>
           {/each}
         </select>
-      </div>
+      </label>
 
-      <div class={styles.field}>
-        <label class={styles.label} for="calendar-date">Date</label>
+      <label class={styles.field}>
+        <span>Date</span>
         <input
           id="calendar-date"
+          name="date"
           data-testid="calendar-date"
           type="date"
           class={styles.control}
           bind:value={filterDate}
           required
         />
-        <input type="hidden" name="date" value={filterDate} />
-      </div>
+      </label>
 
-      <button type="submit" class={styles.smallButton} data-testid="calendar-refresh">
-        Refresh
-      </button>
+      <button type="submit" class={styles.small} data-testid="calendar-refresh">Refresh</button>
     </form>
+
+    <WeekStrip
+      days={data.week.days}
+      branches={data.branches}
+      selectedBranchId={data.selectedBranch.id}
+      selectedDate={data.date}
+    />
 
     {#if savedMessage}
       <div class={styles.success} role="status">{savedMessage}</div>
     {/if}
 
-    {#if formErrorText}
+    {#if formErrorText && !newVisit}
       <div class={styles.summary} role="alert">{formErrorText}</div>
     {/if}
 
+    {#if formAction === 'reschedule' && fields.time}
+      <div class={styles.summary} role="alert">Choose an open time.</div>
+    {/if}
+
     <div class={styles.layout}>
+      {#if selected}
+        {#key selected.id}
+          <VisitDetail
+            visit={selected}
+            branch={data.selectedBranch}
+            date={data.date}
+            refresh={data.appointments}
+          />
+        {/key}
+      {/if}
+
       <section
-        class={styles.calendarPanel}
+        class={styles.card}
         data-testid="staff-calendar"
         aria-labelledby="calendar-day-title"
       >
-        <header class={styles.calendarHeader}>
-          <h2 id="calendar-day-title">{data.selectedBranch.name}</h2>
-          <div class={styles.calendarMeta}>
-            <span class={styles.muted}>{data.date}</span>
-            <span
-              class="{styles.liveStatus} {liveStatus === 'live' ? styles.live : styles.offline}"
-              data-testid="calendar-live"
-              data-status={liveStatus}
-              aria-live="polite"
-            >
-              <span class={styles.liveDot} aria-hidden="true"></span>
-              {liveStatus === 'live'
-                ? 'Live updates on'
-                : liveStatus === 'connecting'
-                  ? 'Connecting live updates…'
-                  : 'Live updates offline — use Refresh'}
-            </span>
+        <header class={styles.listHead}>
+          <div>
+            <h2 id="calendar-day-title">
+              {formatDate(data.date, { weekday: 'long', month: 'long', day: 'numeric' })}
+            </h2>
+            <p class={styles.muted}>
+              {data.selectedBranch.name}, {booked}
+              {booked === 1 ? 'visit' : 'visits'}{data.week.closed ? ', closed' : ''}
+            </p>
           </div>
+          <span
+            class="{styles.liveStatus} {liveStatus === 'live' ? styles.live : styles.offline}"
+            data-testid="calendar-live"
+            data-status={liveStatus}
+            aria-live="polite"
+          >
+            <span class={styles.liveDot} aria-hidden="true"></span>
+            {liveStatus === 'live'
+              ? 'Live updates on'
+              : liveStatus === 'connecting'
+                ? 'Connecting live updates…'
+                : 'Live updates offline. Use Refresh'}
+          </span>
         </header>
 
-        {#if data.appointments.length === 0}
+        {#if rows.length === 0}
           <p class={styles.empty}>No appointments for this day.</p>
         {:else}
-          <ul class={styles.appointments} role="list">
-            {#each data.appointments as appointment (appointment.id)}
-              <li class={styles.appointment}>
-                <span class={styles.time}>{formatTime(appointment.startsAt)}</span>
-
-                <div class={styles.details}>
-                  <div class={styles.appointmentHeader}>
-                    <strong>{appointment.patientName}</strong>
-                    <span class="{styles.status} {statusClass(appointment.status)}">
-                      {appointment.status}
+          <ul class={styles.rows} role="list">
+            {#each rows as row (row.key)}
+              <li class={styles.row}>
+                <span class={styles.time}>{formatTime(row.at, timeZone)}</span>
+                {#if row.visit}
+                  <button
+                    type="button"
+                    class={styles.visit}
+                    data-status={row.visit.status}
+                    aria-pressed={selected?.id === row.visit.id}
+                    onclick={(event) => select(row.visit!.id, event.currentTarget)}
+                  >
+                    <span>
+                      <strong>{row.visit.patientName}</strong>
+                      <span class={styles.muted}>{row.visit.serviceNameEn}</span>
                     </span>
-                  </div>
-                  <p>{appointment.serviceNameEn}</p>
-                  <p class={styles.muted}>
-                    {appointment.source} · {contactLine(appointment)}
-                  </p>
-                  {#if appointment.patientNote}
-                    <p style="overflow-wrap: anywhere">Message: {appointment.patientNote}</p>
-                  {/if}
-                </div>
-
-                <div class={styles.actions}>
-                  {#if appointment.status === 'pending'}
-                    <form method="POST" action="?/confirm" use:enhance>
-                      <input type="hidden" name="appointmentId" value={appointment.id} />
-                      <input type="hidden" name="branchId" value={data.selectedBranch.id} />
-                      <input type="hidden" name="date" value={data.date} />
-                      <button type="submit" class={styles.actionButton}>Confirm</button>
-                    </form>
-
-                    <form method="POST" action="?/decline" use:enhance>
-                      <input type="hidden" name="appointmentId" value={appointment.id} />
-                      <input type="hidden" name="branchId" value={data.selectedBranch.id} />
-                      <input type="hidden" name="date" value={data.date} />
-                      <button type="submit" class={styles.actionButton}>Decline</button>
-                    </form>
-                  {/if}
-
-                  {#if appointment.status === 'pending' || appointment.status === 'confirmed'}
-                    <form method="POST" action="?/cancel" use:enhance>
-                      <input type="hidden" name="appointmentId" value={appointment.id} />
-                      <input type="hidden" name="branchId" value={data.selectedBranch.id} />
-                      <input type="hidden" name="date" value={data.date} />
-                      <button type="submit" class="{styles.actionButton} {styles.danger}">
-                        Cancel
-                      </button>
-                    </form>
-
-                    <details class={styles.reschedule} {@attach smoothDetails}>
-                      <summary>Reschedule</summary>
-                      <form
-                        method="POST"
-                        action="?/reschedule"
-                        use:enhance
-                        class={styles.rescheduleForm}
-                      >
-                        <input type="hidden" name="appointmentId" value={appointment.id} />
-                        <input type="hidden" name="branchId" value={data.selectedBranch.id} />
-                        <input type="hidden" name="serviceId" value={appointment.serviceId} />
-
-                        <label class={styles.compactField}>
-                          <span>New date</span>
-                          <input
-                            type="date"
-                            class={styles.control}
-                            bind:value={rescheduleDates[appointment.id]}
-                            required
-                          />
-                          <input
-                            type="hidden"
-                            name="date"
-                            value={rescheduleDates[appointment.id] ?? ''}
-                          />
-                        </label>
-                        <label class={styles.compactField}>
-                          <span>New time</span>
-                          <input
-                            type="time"
-                            class={styles.control}
-                            bind:value={rescheduleTimes[appointment.id]}
-                            required
-                          />
-                          <input
-                            type="hidden"
-                            name="time"
-                            value={rescheduleTimes[appointment.id] ?? ''}
-                          />
-                        </label>
-
-                        <button type="submit" class={styles.actionButton}>Move appointment</button>
-                        {#if formAction === 'reschedule' && fields.time}
-                          <span class={styles.error}>Enter a valid time.</span>
-                        {/if}
-                      </form>
-                    </details>
-                  {/if}
-                </div>
+                    <span class="{styles.status} {styles[row.visit.status]}">
+                      {statusLabels[row.visit.status]}
+                    </span>
+                  </button>
+                {:else if row.gap}
+                  <button
+                    type="button"
+                    class={styles.gap}
+                    onclick={() => (newVisit = { from: row.gap!.startsAt })}
+                  >
+                    <span>Open until {formatTime(row.gap.endsAt, timeZone)}</span>
+                    <span class={styles.add}>+ Add visit</span>
+                  </button>
+                {/if}
               </li>
             {/each}
           </ul>
         {/if}
       </section>
-
-      <aside class={styles.createPanel}>
-        <h2>New appointment</h2>
-        <p class={styles.muted}>Staff-created appointments start confirmed.</p>
-
-        {#if activeOfferings.length === 0}
-          <p class={styles.empty}>No services are configured for this branch.</p>
-        {:else}
-          <form method="POST" action="?/create" use:enhance class={styles.form}>
-            <input type="hidden" name="branchId" value={data.selectedBranch.id} />
-
-            <div class={styles.field}>
-              <label class={styles.label} for="calendar-create-service">Service</label>
-              <select id="calendar-create-service" name="serviceId" class={styles.select} required>
-                {#each activeOfferings as offering (offering.serviceId)}
-                  <option value={offering.serviceId}>
-                    {offering.nameEn} · {offering.durationMinutes} min
-                  </option>
-                {/each}
-              </select>
-            </div>
-
-            <div class={styles.inlineFields}>
-              <div class={styles.field}>
-                <label class={styles.label} for="calendar-create-date">Date</label>
-                <input
-                  id="calendar-create-date"
-                  type="date"
-                  class={styles.control}
-                  bind:value={createDate}
-                  required
-                />
-                <input type="hidden" name="date" value={createDate} />
-              </div>
-
-              <div class={styles.field}>
-                <label class={styles.label} for="calendar-create-time">Time</label>
-                <input
-                  id="calendar-create-time"
-                  type="time"
-                  class={styles.control}
-                  bind:value={createTime}
-                  required
-                  aria-invalid={formAction === 'create' && fields.time ? 'true' : undefined}
-                />
-                <input type="hidden" name="time" value={createTime} />
-              </div>
-            </div>
-
-            {#if formAction === 'create' && fields.time}
-              <p class={styles.error}>Enter a valid time.</p>
-            {/if}
-
-            <Field
-              id="calendar-create-name"
-              name="name"
-              label="Patient name"
-              required
-              error={formAction === 'create' && fields.name ? 'Enter a patient name.' : undefined}
-            />
-
-            <div class={styles.inlineFields}>
-              <Field
-                id="calendar-create-phone"
-                name="phone"
-                type="tel"
-                label="Phone number"
-                error={formAction === 'create' && fields.phone
-                  ? 'Enter a valid phone number.'
-                  : undefined}
-              />
-              <Field
-                id="calendar-create-email"
-                name="email"
-                type="email"
-                label="Email address"
-                error={formAction === 'create' && fields.email
-                  ? 'Enter a valid email address.'
-                  : undefined}
-              />
-            </div>
-
-            {#if formAction === 'create' && fields.contact}
-              <p class={styles.error}>Add a phone number or email address.</p>
-            {/if}
-
-            <button type="submit" class={styles.submit}> Create confirmed appointment </button>
-          </form>
-        {/if}
-      </aside>
     </div>
+
+    {#if newVisit && activeOfferings.length > 0}
+      <NewVisitDialog
+        branch={data.selectedBranch}
+        date={data.date}
+        from={newVisit.from}
+        offerings={activeOfferings}
+        fields={formAction === 'create' ? fields : {}}
+        message={formAction === 'create' ? formErrorText : null}
+        refresh={data.appointments}
+        onclose={() => (newVisit = null)}
+      />
+    {/if}
   {:else}
     <p class={styles.empty}>No branch is assigned to this account.</p>
   {/if}

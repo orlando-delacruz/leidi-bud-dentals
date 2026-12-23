@@ -86,12 +86,15 @@ export function parseAvailabilityQuery(
 
 export async function getAvailableSlots(
   supabase: SupabaseClient,
-  query: AvailabilityQuery
+  query: AvailabilityQuery,
+  options: { onlineOnly?: boolean; excludeAppointmentId?: string | null } = {}
 ): Promise<{ ok: true; slots: string[] } | { ok: false }> {
   const { data, error } = await supabase.rpc('get_available_slots', {
     p_branch_id: query.branchId,
     p_service_id: query.serviceId,
-    p_local_date: query.localDate
+    p_local_date: query.localDate,
+    p_online_only: options.onlineOnly ?? true,
+    p_exclude_appointment_id: options.excludeAppointmentId ?? null
   });
 
   if (error) return { ok: false };

@@ -243,4 +243,38 @@ test.describe('staff calendar journey', () => {
       timeout: 15_000
     });
   });
+
+  test('books an open time, moves it and cancels it', async ({ page }) => {
+    test.setTimeout(60_000);
+    await signIn(page, staffAEmail, password);
+    await gotoHydrated(
+      page,
+      `/staff/appointments?branch=${fixture.clinicA.branchId}&date=${fixture.monday}`
+    );
+
+    const patient = `Panel Patient ${randomUUID().slice(0, 8)}`;
+    const calendar = page.getByTestId('staff-calendar');
+    await page.getByTestId('calendar-new').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('radio', { name: '1:00 PM' }).check();
+    await dialog.getByRole('textbox', { name: /Patient name/ }).fill(patient);
+    await dialog.getByRole('textbox', { name: 'Phone number' }).fill('+639000000406');
+    await dialog.getByTestId('calendar-create-submit').click();
+
+    await expect(dialog).toHaveCount(0);
+    const row = calendar.getByRole('listitem').filter({ hasText: patient });
+    await expect(row).toContainText('confirmed');
+    await expect(row).toContainText('1:00 PM');
+
+    await row.getByRole('button').click();
+    const detail = page.getByRole('complementary', { name: 'Selected visit' });
+    await detail.getByRole('button', { name: 'Move' }).click();
+    await detail.getByRole('radio', { name: '3:00 PM' }).check();
+    await detail.getByRole('button', { name: 'Move visit' }).click();
+    await expect(row).toContainText('3:00 PM', { timeout: 10_000 });
+
+    await row.getByRole('button').click();
+    await detail.getByRole('button', { name: 'Cancel visit' }).click();
+    await expect(row).toContainText('cancelled', { timeout: 10_000 });
+  });
 });

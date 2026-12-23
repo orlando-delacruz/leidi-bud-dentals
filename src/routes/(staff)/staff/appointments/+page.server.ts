@@ -6,11 +6,18 @@ import {
   loadCalendarDay,
   loadCalendarOfferings,
   localDateInZone,
-  localDateTimeToUtc,
-  type CalendarBranch
+  localDateTimeToUtc
 } from '#lib/server/calendar.ts';
+import {
+  isoWeekday,
+  loadCalendarWeek,
+  type WeekBranch,
+  type WeekData
+} from '#lib/server/calendar-week.ts';
 import { parseGuestBookingInput } from '#lib/server/bookings.ts';
 import { isUuid, isValidIsoDate } from '#lib/server/scheduling.ts';
+
+const emptyWeek: WeekData = { days: [], openTimes: [], closed: false };
 
 export const load: PageServerLoad = async ({ locals, url }) => {
   if (!locals.user || !locals.staff) {
@@ -22,6 +29,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       branches: [],
       selectedBranch: null,
       date: '',
+      week: emptyWeek,
       appointments: [],
       offerings: [],
       saved: '',
@@ -31,10 +39,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
   const saved = url.searchParams.get('saved') ?? '';
 
-  let branches: CalendarBranch[] = [];
+  let branches: WeekBranch[] = [];
 
   if (locals.isOwner || locals.branchIds.length > 0) {
-    let query = locals.supabase.from('branches').select('id, name, time_zone').order('name');
+    let query = locals.supabase
+      .from('branches')
+      .select('id, name, time_zone, cleanup_minutes')
+      .order('active', { ascending: false })
+      .order('sort_order')
+      .order('name');
 
     if (!locals.isOwner) {
       query = query.in('id', locals.branchIds);
@@ -44,24 +57,38 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
     branches = branchResult.error
       ? []
-      : ((branchResult.data ?? []) as Array<{ id: string; name: string; time_zone: string }>).map(
-          (branch) => ({
-            id: branch.id,
-            name: branch.name,
-            timeZone: branch.time_zone
-          })
-        );
+      : (branchResult.data ?? []).map((branch) => ({
+          id: branch.id as string,
+          name: branch.name as string,
+          timeZone: branch.time_zone as string,
+          cleanupMinutes: branch.cleanup_minutes as number
+        }));
   }
 
   const requestedBranch = url.searchParams.get('branch') ?? '';
-  const selectedBranch =
-    branches.find((branch) => branch.id === requestedBranch) ?? branches[0] ?? null;
+  const requestedDate = url.searchParams.get('date') ?? '';
+  const date = isValidIsoDate(requestedDate)
+    ? requestedDate
+    : localDateInZone(new Date(), branches[0]?.timeZone ?? 'Asia/Manila');
+
+  let selectedBranch = branches.find((branch) => branch.id === requestedBranch) ?? null;
+
+  if (!selectedBranch && branches.length > 0) {
+    // With no branch chosen, open the one that sees patients on that day.
+    const hours = await locals.supabase
+      .from('branch_hours')
+      .select('branch_id')
+      .eq('weekday', isoWeekday(date));
+    const open = new Set((hours.data ?? []).map((row) => row.branch_id));
+    selectedBranch = branches.find((branch) => open.has(branch.id)) ?? branches[0]!;
+  }
 
   if (!selectedBranch) {
     return {
       branches,
       selectedBranch: null,
       date: '',
+      week: emptyWeek,
       appointments: [],
       offerings: [],
       saved: '',
@@ -69,20 +96,24 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     };
   }
 
-  const requestedDate = url.searchParams.get('date') ?? '';
-  const date = isValidIsoDate(requestedDate)
-    ? requestedDate
-    : localDateInZone(new Date(), selectedBranch.timeZone);
-
   await expirePendingAppointments(locals.supabase);
 
   const calendar = await loadCalendarDay(locals.supabase, selectedBranch.id, date);
   const offerings = await loadCalendarOfferings(locals.supabase, selectedBranch.id);
+  const lengths = offerings.filter((item) => item.active).map((item) => item.durationMinutes);
+  const week = await loadCalendarWeek(
+    locals.supabase,
+    branches,
+    selectedBranch,
+    date,
+    lengths.length > 0 ? Math.min(...lengths) : null
+  );
 
   return {
     branches,
     selectedBranch,
     date,
+    week,
     appointments: calendar?.appointments ?? [],
     offerings,
     saved,
