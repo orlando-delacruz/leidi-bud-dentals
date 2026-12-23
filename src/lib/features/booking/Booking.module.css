@@ -413,10 +413,6 @@
     padding-top: 1.5rem;
   }
 
-  .legal:empty {
-    display: none;
-  }
-
   .legal a {
     display: flex;
     align-items: center;

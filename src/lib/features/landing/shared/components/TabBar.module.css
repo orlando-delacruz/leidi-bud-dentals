@@ -63,7 +63,7 @@
   }
 
   /* Jumps also clear the bar at the bottom; the header above is already allowed for. */
-  :global(html:root) {
+  :global(html):has(.bar) {
     scroll-padding-bottom: 96px;
   }
 }

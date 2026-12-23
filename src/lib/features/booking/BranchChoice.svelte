@@ -43,14 +43,14 @@
         <span class={styles.branchHead}>
           <span class={styles.cardTitle} id="branch-{branch.id}">{branch.name}</span>
           {#if hours.length === 1}
-            <span class={styles.days}><Icon name="cal" size={16} />{hours[0]!.days}</span>
+            <span class={styles.branchDays}><Icon name="cal" size={16} />{hours[0]!.days}</span>
           {/if}
         </span>
-        <span class={styles.shop}>
+        <span class={styles.branchShop}>
           <BranchThumb wall="transparent" front={art(branch).front} />
         </span>
       </span>
-      <span class={styles.info} id="branch-info-{branch.id}">
+      <span class={styles.branchInfo} id="branch-info-{branch.id}">
         <span>
           <Icon name="pin" size={18} />{$locale === 'tl' ? branch.addressTl : branch.addressEn}
         </span>
