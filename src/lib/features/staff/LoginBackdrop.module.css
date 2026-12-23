@@ -1,0 +1,131 @@
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-block-size: 12rem;
+  overflow: hidden;
+  padding: 0.5rem 1rem;
+  background: radial-gradient(ellipse 75% 80% at 50% 45%, #8b6114 0%, #57390a 48%, #2b1b04 100%);
+}
+
+.strands {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  fill: none;
+  stroke: #f0cf85;
+  stroke-opacity: 0.17;
+  pointer-events: none;
+}
+
+.strands path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The tooth takes whatever height the form leaves, up to a phone-sized cap. */
+.mark {
+  position: relative;
+  flex: 1 1 0;
+  inline-size: 100%;
+  min-block-size: 0;
+  max-block-size: 13.25rem;
+}
+
+.wordmark {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.375rem, 7.2vw, 1.75rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.name {
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: transparent;
+  background: linear-gradient(100deg, #fff0c4 0%, #dcb055 32%, #fbe6ad 58%, #dcb055 100%);
+  background-clip: text;
+}
+
+.login {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.5em;
+  line-height: 1.2;
+  letter-spacing: 0.24em;
+  color: #fff0c4;
+}
+
+.login::before,
+.login::after {
+  inline-size: 3.5rem;
+  block-size: 1px;
+  background: #dcb055;
+  content: '';
+}
+
+/* Letter spacing also trails the last letter; pull the right rule back to stay centred. */
+.login::after {
+  margin-inline-start: -0.24em;
+}
+
+.sheen {
+  transform: translateX(260px) skewX(-18deg);
+  animation: sheen 1.8s 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes sheen {
+  from {
+    transform: translateX(-140px) skewX(-18deg);
+  }
+}
+
+/* Portrait tablet: the tooth alone, larger. */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 701px) {
+  .mark {
+    max-block-size: 32.5rem;
+  }
+
+  .wordmark {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .stage {
+    gap: 0.9375rem;
+    padding: 1.5rem;
+    background: none;
+  }
+
+  .mark {
+    flex: 0 1 74svh;
+    max-block-size: none;
+  }
+
+  .wordmark {
+    gap: 0.625rem;
+    font-size: clamp(2rem, 3.4vw, 3.75rem);
+  }
+
+  .login {
+    gap: 1.125rem;
+    font-size: 0.44em;
+  }
+
+  .login::before,
+  .login::after {
+    inline-size: 6rem;
+  }
+}
